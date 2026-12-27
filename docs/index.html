@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StageCue Mirror</title>
+<title>TwoMinLeft Mirror</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -189,20 +189,20 @@
 </div>
 <div id="connectOverlay">
   <div class="conn-card">
-    <h1>StageCue — Live Viewer</h1>
+    <h1>TwoMinLeft — Live Viewer</h1>
     <p>Paste the moderator's public HTTPS URL (Pinggy or Cloudflare Tunnel) to join the live countdown with event-driven SSE sync.</p>
     <label class="conn-label" for="connUrl">Timer Server URL</label>
     <input id="connUrl" class="conn-input" type="url" placeholder="https://xxxx.a.free.pinggy.link" autocomplete="off">
     <label class="conn-label" for="connSpk">Speaker # (optional)</label>
     <input id="connSpk" class="conn-input" type="number" min="1" placeholder="Leave blank for Lobby / Stage View">
     <button id="connGo" class="conn-btn">Connect</button>
-    <div class="conn-tip">Tip: On HTTPS GitHub Pages, browsers block plain <code>http://</code> LAN IPs. Use the HTTPS tunnel link (<b>Pinggy SSH</b> or <b>Cloudflare Tunnel</b>) from StageCue v0.2.</div>
+    <div class="conn-tip">Tip: On HTTPS GitHub Pages, browsers block plain <code>http://</code> LAN IPs. Use the HTTPS tunnel link (<b>Pinggy SSH</b> or <b>Cloudflare Tunnel</b>) from TwoMinLeft v0.2.</div>
   </div>
 </div>
 <div id="lobby">
   <div class="lobby-inner">
     <div class="lobby-head">
-      <h1>StageCue — Speaker Lobby</h1>
+      <h1>TwoMinLeft — Speaker Lobby</h1>
       <p>Select your talk below to stand by. Your screen will automatically connect to the live timer as soon as the moderator starts your turn.</p>
     </div>
     <button id="stageViewBtn" class="lobby-stage-btn">

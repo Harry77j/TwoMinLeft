@@ -1,11 +1,11 @@
 <div align="center">
 
-# ⏱️ StageCue
+# ⏱️ TwoMinLeft
 
 **Offline-first stage & session timer for academic presentations, conferences, seminars, and moderated talks.**  
 Zero dependencies · Drift-free monotonic clock · Dual-monitor Stage Display · Event-driven SSE Web Mirror
 
-[![Version](https://img.shields.io/badge/version-v0.2-38bdf8?style=flat-square)](https://github.com/Harry77j/stagecue/releases)
+[![Version](https://img.shields.io/badge/version-v0.2-38bdf8?style=flat-square)](https://github.com/Harry77j/twominleft/releases)
 [![Python](https://img.shields.io/badge/python-3.10%2B-10b981?style=flat-square)](https://www.python.org/)
 [![Dependencies](https://img.shields.io/badge/dependencies-zero%20(stdlib)-22c55e?style=flat-square)](#run-from-source)
 [![Platform](https://img.shields.io/badge/platform-Windows%20(.exe)%20%7C%20Cross--platform%20Python-6366f1?style=flat-square)](#quick-start)
@@ -21,9 +21,9 @@ Zero dependencies · Drift-free monotonic clock · Dual-monitor Stage Display ·
 
 Most conference timers fall into two extremes: **simple web timers** that stop working on flaky venue Wi-Fi, or **paid SaaS stage timers** that require accounts, subscriptions, and constant internet access.
 
-**StageCue** runs as a single zero-dependency desktop app that works **100% offline**, keeps projector digits massive and legible from across the room, and lets you mirror the live countdown to **any speaker's laptop or phone** over LAN or a one-click HTTPS tunnel—with **no speaker login required**.
+**TwoMinLeft** runs as a single zero-dependency desktop app that works **100% offline**, keeps projector digits massive and legible from across the room, and lets you mirror the live countdown to **any speaker's laptop or phone** over LAN or a one-click HTTPS tunnel—with **no speaker login required**.
 
-| Capability | Typical Web Timer | Paid SaaS Stage Timer | StageCue (`v0.2`) |
+| Capability | Typical Web Timer | Paid SaaS Stage Timer | TwoMinLeft (`v0.2`) |
 |---|:---:|:---:|:---:|
 | Works offline (no Wi-Fi required) | ⚠️ Limited | ❌ | ✅ |
 | No account / no subscription | ✅ | ❌ | ✅ |
@@ -61,7 +61,7 @@ Most conference timers fall into two extremes: **simple web timers** that stop w
 
 ```mermaid
 flowchart LR
-    M["Moderator PC (StageCue v0.2)"] --> S["Stage Display (HDMI / Monitor 2)"]
+    M["Moderator PC (TwoMinLeft v0.2)"] --> S["Stage Display (HDMI / Monitor 2)"]
     M --> L["Local LAN Mirror (http://LAN-IP:8765)"]
     M --> T["Optional HTTPS Tunnel (Pinggy SSH / Cloudflare)"]
     T --> W["Remote Speaker Browser (/?speaker=1)"]
@@ -73,15 +73,15 @@ flowchart LR
 ## Quick Start
 
 ### Option A: Windows Standalone Executable (Recommended)
-1. Download `StageCue_v0.2.exe` from the [Releases](https://github.com/Harry77j/stagecue/releases) page.
+1. Download `TwoMinLeft_v0.2.exe` from the [Releases](https://github.com/Harry77j/twominleft/releases) page.
 2. Double-click to run—no Python or package installation required.
 
 ### Option B: Run from Source
 Requires Python 3.10+ (standard library only, zero `pip install` needed).
 
 ```bash
-git clone https://github.com/Harry77j/stagecue.git
-cd stagecue
+git clone https://github.com/Harry77j/twominleft.git
+cd twominleft
 python timer_app.py
 ```
 
@@ -149,10 +149,10 @@ Because `v0.2` uses `endsAt`-based local countdown, their clock keeps running sm
 
 ```bash
 pip install pyinstaller
-python -m PyInstaller --onefile --windowed --clean --noconfirm --name "StageCue_v0.2" "timer_app.py"
+python -m PyInstaller --onefile --windowed --clean --noconfirm --name "TwoMinLeft_v0.2" "timer_app.py"
 ```
 
-Output binary: `dist/StageCue_v0.2.exe`
+Output binary: `dist/TwoMinLeft_v0.2.exe`
 
 ---
 
