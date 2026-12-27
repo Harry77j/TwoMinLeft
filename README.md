@@ -2,7 +2,7 @@
 
 # ⏱️ StageCue
 
-**Offline-first stage & session timer for academic conferences, seminars, and moderated talks.**  
+**Offline-first stage & session timer for academic presentations, conferences, seminars, and moderated talks.**  
 Zero dependencies · Drift-free monotonic clock · Dual-monitor Stage Display · Event-driven SSE Web Mirror
 
 [![Version](https://img.shields.io/badge/version-v0.2-38bdf8?style=flat-square)](https://github.com/Harry77j/stagecue/releases)
