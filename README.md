@@ -10,7 +10,7 @@ Works offline. No account. No subscription.
 [![Platform](https://img.shields.io/badge/platform-Windows%20(.exe)%20%7C%20Python-6366f1?style=flat-square)](#quick-start)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
 
-[Quick Start](#quick-start) • [Features](#features) • [Shortcuts](#keyboard-shortcuts) • [Share With Speakers](#share-with-speakers)
+[Quick Start](#quick-start) • [Features](#features) • [Guide](docs/guide.md) • [Shortcuts](#keyboard-shortcuts) • [Share With Speakers](#share-with-speakers)
 
 </div>
 
