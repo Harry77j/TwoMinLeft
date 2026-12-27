@@ -5,7 +5,7 @@
 **A free, simple timer for academic presentations, conferences, seminars, and moderated talks.**  
 Works offline. No account. No subscription.
 
-[![Version](https://img.shields.io/badge/version-v0.2-38bdf8?style=flat-square)](https://github.com/Harry77j/twominleft/releases)
+[![Version](https://img.shields.io/badge/version-v0.2-38bdf8?style=flat-square)](https://github.com/Harry77j/TwoMinLeft/releases)
 [![Free](https://img.shields.io/badge/price-100%25%20free-10b981?style=flat-square)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows%20(.exe)%20%7C%20Python-6366f1?style=flat-square)](#quick-start)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
@@ -43,13 +43,13 @@ Built for session chairs, students, and professors who just need a reliable time
 ## Quick Start
 
 ### Windows (no setup required)
-1. Download `TwoMinLeft_v0.2.exe` from [Releases](https://github.com/Harry77j/twominleft/releases).
+1. Download `TwoMinLeft_v0.2.exe` from [Releases](https://github.com/Harry77j/TwoMinLeft/releases).
 2. Double-click to open and start timing.
 
 ### From Python source (Python 3.10+, no extra packages)
 ```bash
-git clone https://github.com/Harry77j/twominleft.git
-cd twominleft
+git clone https://github.com/Harry77j/TwoMinLeft.git
+cd TwoMinLeft
 python timer_app.py
 ```
 
