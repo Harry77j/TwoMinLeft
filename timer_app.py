@@ -73,7 +73,7 @@ MONO_FONT = "Consolas" if sys.platform.startswith("win") else "Courier"
 DISPLAY_FONT_CANDIDATES = ("Segoe UI", "Arial", "Helvetica", "Bahnschrift")
 
 APP_VERSION = "v0.2"
-APP_TITLE = f"Conference Timer {APP_VERSION}"
+APP_TITLE = f"StageCue {APP_VERSION}"
 APP_DIR = (
     Path(sys.executable).resolve().parent
     if getattr(sys, "frozen", False)
@@ -104,7 +104,7 @@ WEB_MIRROR_HTML = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Conference Timer Mirror</title>
+<title>StageCue Mirror</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -265,7 +265,7 @@ WEB_MIRROR_HTML = """<!DOCTYPE html>
 <div id="lobby">
   <div class="lobby-inner">
     <div class="lobby-head">
-      <h1>Conference Timer — Speaker Lobby</h1>
+      <h1>StageCue — Speaker Lobby</h1>
       <p>Select your talk below to stand by. Your screen will automatically connect to the live timer as soon as the moderator starts your turn.</p>
     </div>
     <button id="stageViewBtn" class="lobby-stage-btn">
@@ -5050,7 +5050,7 @@ class ConferenceTimerApp:
         tab_about = tk.Frame(nb, bg=BG_MAIN)
         nb.add(tab_about, text="About")
 
-        about_body = make_section(tab_about, "CONFERENCE TIMER")
+        about_body = make_section(tab_about, "STAGECUE")
         tk.Label(
             about_body,
             text=f"{APP_TITLE}",
