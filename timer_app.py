@@ -779,6 +779,8 @@ DEFAULT_CONFIG: dict[str, object] = {
     "auto_start_after_buffer": False,
     "sound_enabled": True,
     "always_on_top": False,
+    "cf_tunnel_token": "",
+    "cf_named_url": "",
 }
 
 
@@ -1208,6 +1210,8 @@ class ConferenceTimerApp:
         self.qa_warn_var = tk.StringVar(value=str(cfg.get("qa_warn_min", "1")))
         self.buffer_var = tk.StringVar(value=str(cfg.get("buffer_min", "1")))
         self.auto_start_var = tk.BooleanVar(value=self.auto_start_after_buffer)
+        self._cf_token_var = tk.StringVar(value=str(cfg.get("cf_tunnel_token", "")))
+        self._cf_named_url_var = tk.StringVar(value=str(cfg.get("cf_named_url", "")))
 
         self._entry_widgets: list[tk.Entry] = []
         self._numeric_entries: list[tk.Entry] = []
@@ -1272,6 +1276,8 @@ class ConferenceTimerApp:
             "auto_start_after_buffer": bool(self.auto_start_var.get()),
             "sound_enabled": self.sound_enabled,
             "always_on_top": self.always_on_top,
+            "cf_tunnel_token": self._cf_token_var.get().strip(),
+            "cf_named_url": self._cf_named_url_var.get().strip().rstrip("/"),
         }
         try:
             CONFIG_PATH.write_text(json.dumps(data, indent=2), encoding="utf-8")
@@ -4875,6 +4881,56 @@ class ConferenceTimerApp:
         )
         self._cf_status_label.pack(anchor="w", pady=(4, 0))
 
+        tk.Label(
+            web_body,
+            text="Named Tunnel (optional — fixed URL, no expiration):",
+            font=(UI_FONT, 8, "bold"),
+            fg=TEXT_MUTED,
+            bg=BG_CARD,
+        ).pack(anchor="w", pady=(8, 2))
+        named_row = tk.Frame(web_body, bg=BG_CARD)
+        named_row.pack(fill="x")
+        tk.Label(named_row, text="Token:", font=(UI_FONT, 9), fg=TEXT_SECONDARY, bg=BG_CARD).pack(
+            side="left", padx=(0, 4)
+        )
+        tok_entry = tk.Entry(
+            named_row,
+            textvariable=self._cf_token_var,
+            show="•",
+            font=(MONO_FONT, 9),
+            bg=BG_INPUT,
+            fg=TEXT_PRIMARY,
+            insertbackground=TEXT_PRIMARY,
+            relief="flat",
+            bd=4,
+            width=22,
+        )
+        tok_entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        tok_entry.bind("<FocusOut>", lambda _e: self._save_config())
+        tk.Label(named_row, text="URL:", font=(UI_FONT, 9), fg=TEXT_SECONDARY, bg=BG_CARD).pack(
+            side="left", padx=(0, 4)
+        )
+        url_entry = tk.Entry(
+            named_row,
+            textvariable=self._cf_named_url_var,
+            font=(MONO_FONT, 9),
+            bg=BG_INPUT,
+            fg=TEXT_PRIMARY,
+            insertbackground=TEXT_PRIMARY,
+            relief="flat",
+            bd=4,
+            width=24,
+        )
+        url_entry.pack(side="left", fill="x", expand=True)
+        url_entry.bind("<FocusOut>", lambda _e: self._save_config())
+        tk.Label(
+            web_body,
+            text="Leave blank for free Quick Tunnel. Stored locally in timer_config.json (gitignored).",
+            font=(UI_FONT, 8),
+            fg=TEXT_MUTED,
+            bg=BG_CARD,
+        ).pack(anchor="w", pady=(2, 0))
+
         queue_body = make_section(tab_general, "QUEUE & SPEAKER MESSAGES")
         tk.Checkbutton(
             queue_body,
@@ -5698,10 +5754,20 @@ class ConferenceTimerApp:
         self._cf_verifying = False
         self._cf_ready = False
         self._cf_verify_gen += 1
+        token = self._cf_token_var.get().strip()
+        named_url = self._cf_named_url_var.get().strip().rstrip("/")
+        if token and named_url and not named_url.startswith(("http://", "https://")):
+            named_url = f"https://{named_url}"
+        self._save_config()
+        cmd = (
+            [exe, "tunnel", "--no-autoupdate", "run", "--token", token]
+            if token
+            else [exe, "tunnel", "--url", f"http://127.0.0.1:{self._web_port}", "--no-autoupdate"]
+        )
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         try:
             proc = subprocess.Popen(
-                [exe, "tunnel", "--url", f"http://127.0.0.1:{self._web_port}", "--no-autoupdate"],
+                cmd,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
@@ -5715,15 +5781,26 @@ class ConferenceTimerApp:
             return False
 
         self._cf_proc = proc
+        if token:
+            if named_url:
+                self._cf_url = named_url
+                self._cf_verifying = True
+                self._show_notice("Starting Cloudflare Named Tunnel...", COLOR_WARN)
+            else:
+                self._show_notice("Named Tunnel running — enter Public URL in Settings to copy links", COLOR_WARN)
         self._update_toggle_buttons()
 
         def _reader() -> None:
             url_re = re.compile(r"https://[a-zA-Z0-9-]+\.trycloudflare\.com")
             assert proc.stdout is not None
             for line in proc.stdout:
-                m = url_re.search(line)
-                if m:
-                    self._cf_pending_url = m.group(0)
+                if token:
+                    if named_url and "Registered tunnel connection" in line:
+                        self._cf_verified_url = named_url
+                else:
+                    m = url_re.search(line)
+                    if m:
+                        self._cf_pending_url = m.group(0)
 
         threading.Thread(target=_reader, daemon=True).start()
         self._schedule_cf_poll()

@@ -19,6 +19,7 @@ Zero-dependency Python `tkinter` timer built for academic conferences, seminars,
 - **Public Tunnel Options (Zero Signup):**
   - **Pinggy (SSH):** Uses built-in Windows `ssh.exe` (`free.pinggy.io:443`) — fast fallback with no DNS propagation wait (free tier: 60-minute tunnel limit).
   - **Cloudflare Quick Tunnel:** Uses `cloudflared` (system PATH or beside `.exe`). Note: newly generated `trycloudflare.com` subdomains can take 5–40s for DNS propagation; verify before sharing.
+  - **Cloudflare Named Tunnel (Optional Fixed URL):** Paste a Tunnel Token and Public URL (e.g., `https://timer.yourdomain.com`) in **Settings → Web Mirror** for a permanent, no-expiration conference link. Leave blank to keep using free Quick Tunnel.
   - Main UI `Public (CF)` toggle and Queue `Copy All Links` button support whichever tunnel is active.
 - **Standalone GitHub Pages Viewer (`docs/index.html`):** Static frontend supporting `?api=https://<tunnel-url>&speaker=1` (hosted once by the repo owner; end users and speakers need **no GitHub account**).
 
