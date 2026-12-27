@@ -10,6 +10,10 @@ __pycache__/
 timer_config.json
 timer_queue.json
 
+# Local Archive & Private Design Notes (never push)
+\!obsolete/
+_local_notes/
+
 # Logs & OS Files
 *.log
 .DS_Store

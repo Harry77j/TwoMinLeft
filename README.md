@@ -5,17 +5,19 @@
 **A free, simple timer for academic presentations, conferences, seminars, and moderated talks.**  
 Works offline. No account. No subscription.
 
-[![Version](https://img.shields.io/badge/version-v0.2-38bdf8?style=flat-square)](https://github.com/Harry77j/TwoMinLeft/releases)
-[![Free](https://img.shields.io/badge/price-100%25%20free-10b981?style=flat-square)](LICENSE)
-[![Platform](https://img.shields.io/badge/platform-Windows%20(.exe)%20%7C%20Python-6366f1?style=flat-square)](#quick-start)
-[![License: MIT](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
+[![Version](docs/badges/version.svg)](https://github.com/Harry77j/TwoMinLeft/releases)
+[![Free](docs/badges/free.svg)](LICENSE)
+[![Platform](docs/badges/platform.svg)](#quick-start)
+[![License: MIT](docs/badges/license.svg)](LICENSE)
 
-[Quick Start](#quick-start) • [Features](#features) • [Guide](docs/guide.md) • [Shortcuts](#keyboard-shortcuts) • [Share With Speakers](#share-with-speakers)
+**[⬇️ Download .exe (no install)](https://github.com/Harry77j/TwoMinLeft/releases/latest)** • **[Live Preview](https://harry77j.github.io/TwoMinLeft/)** • **[Visual Guide](docs/guide.md)**
+
+[Quick Start](#quick-start) • [Features](#features) • [Shortcuts](#keyboard-shortcuts) • [Share With Speakers](#share-with-speakers)
 
 </div>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="TwoMinLeft demo: Ready, Talk, Warning, Live Message, Q&A, Stage Display" width="840">
+  <img src="docs/demo.gif" alt="TwoMinLeft demo: Ready, Talk, Warning, Live Message, Q&A, Stage Display, and Web Mirror" width="840">
 </p>
 
 ---
