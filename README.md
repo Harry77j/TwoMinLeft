@@ -15,7 +15,7 @@ Works offline. No account. No subscription.
 </div>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="TwoMinLeft fast-forward demo: Ready, Talk, Warning, Live Message, Overtime, Q&A, Buffer, Stage Display" width="840">
+  <img src="docs/demo.gif" alt="TwoMinLeft demo: Ready, Talk, Warning, Live Message, Q&A, Stage Display" width="840">
 </p>
 
 ---
