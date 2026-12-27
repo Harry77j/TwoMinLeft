@@ -4,59 +4,102 @@ A simple visual guide for students, professors, and session chairs running a tal
 
 [← Back to README](../README.md)
 
----
-
-## 1. Basic Timer Flow
-
-Set your **Talk**, **Talk Warn**, **Q&A**, and **Q&A Warn** minutes (or click a preset like `15+5` or `20+10`), then press **`Enter`**.
-
-- The screen stays **white** during normal time.
-- Turns **amber** at your warning time.
-- Turns **red** and counts up (`-00:05`) during overtime.
-- Press **`N`** to move to **Q&A** or **Buffer** (transition time before the next speaker).
-- Press **`P`** to pause, and **any key** to resume.
-
-![Basic timer flow: Ready, Talk, Warning, Overtime, Q&A, Buffer](gifs/basic-flow.gif)
+**Sections:** [1. Play, Pause & Warning](#1-play-pause-and-warning) • [2. Speaker Queue](#2-speaker-queue-q) • [3. Live Messages](#3-live-messages-s) • [4. Stage Display](#4-stage-display-d) • [5. Settings](#5-settings-ctrl--) • [6. Share With Speakers](#6-share-with-speakers) • [Quick Tips](#quick-tips-for-smooth-sessions)
 
 ---
 
-## 2. Speaker Queue and Live Messages
+## 1. Play, Pause, and Warning
 
-Press **`Q`** to build your list of speakers ahead of time. Everything saves automatically to your computer (`timer_queue.json`).
+Set your **Talk**, **Talk Warn**, **Q&A**, and **Q&A Warn** minutes (or click a preset like `15+5` or `20+10`), then press **`Enter`** to start.
 
-- **Add / edit inline:** Type a speaker name and times, then add or update rows directly in the window.
-- **Import CSV:** Load a full session from a spreadsheet using [`sample_speakers.csv`](../sample_speakers.csv).
-- **Reorder or clean up:** Move talks up/down, delete a single row, or clear the list.
-- **Send short cues (`S`):** Click a quick chip like *"Please speak closer to the mic"* or *"Please wrap up shortly"*, or type your own note and press **`Enter`**.
+- **Running (Play):** Clean white digits with a shrinking progress bar and `Started` / `Ends at` times.
+- **Paused (`P`):** Freezes the clock during **Talk**, **Q&A**, or **Buffer**. Press **any key** to resume.
+- **Warning:** Digits, badge, and border turn **amber** at your warning time (and **red** during overtime).
+- **Next Phase (`N`):** Moves cleanly through `TALK` → `Q&A` → `BUFFER` → next speaker.
+- **Quick Adjust (`=` / `-`):** Add or subtract 30 seconds anytime while running.
 
-![Speaker Queue and Live Messages](gifs/queue-and-msg.gif)
+### Running (Talk)
+![TwoMinLeft running during a talk](images/01-talk-running.png)
+
+### Paused (`P` to pause, any key to resume)
+![TwoMinLeft paused](images/02-paused.png)
+
+### Warning (amber cue before time ends)
+![TwoMinLeft warning state](images/03-warning.png)
 
 ---
 
-## 3. Second Screen (Stage Display)
+## 2. Speaker Queue (`Q`)
 
-Press **`D`** to open a clean speaker-only clock for a projector or second monitor.
+Press **`Q`** to build your list of talks ahead of time. Changes save automatically to your computer (`timer_queue.json`).
 
-- Pick a size preset with one click: **Corner**, **¼**, **Half**, or **Full**.
+- **Add or edit inline:** Enter a speaker name and Talk / Q&A / Buffer times directly in the window.
+- **Import CSV:** Load an entire session from a spreadsheet using [`sample_speakers.csv`](../sample_speakers.csv).
+- **Reorder or remove:** Move talks up/down, delete a single row, or clear the whole list.
+- **Copy All Links:** Copy the lobby link and every speaker's personal link (`?speaker=1`, `?speaker=2`, ...) in one click.
+- **Presence dots:** A green dot appears next to a speaker when they open their mirror link.
+
+![TwoMinLeft Speaker Queue window](images/05-speaker-queue.png)
+
+---
+
+## 3. Live Messages (`S`)
+
+Press **`S`** to send a short, high-contrast note directly to the speaker without interrupting the talk out loud.
+
+- Click a quick preset button: **Mic**, **Wrap Up**, **Next Slide**, **Slower**, or **Q&A**.
+- Or type your own note and press **`Enter`**.
+- Messages can optionally **flash** and **auto-clear after 15 seconds** (configurable in Settings).
+- Click **Clear** to hide the banner right away.
+
+![TwoMinLeft live speaker message banner](images/04-live-message.png)
+
+---
+
+## 4. Stage Display (`D`)
+
+Press **`D`** to open a clean speaker-only clock for a projector, confidence monitor, or shared screen.
+
+- No clutter or moderator buttons: just the phase badge, massive digits, message banner, and countdown bar.
+- One-click size presets at the top right: **Corner**, **¼**, **Half**, and **Full**.
 - Digits automatically scale to stay as large and readable as possible at every size.
-- Press **`T`** to keep the window pinned above slides or Zoom.
+- Press **`T`** to keep the window pinned on top of slides or Zoom.
 
-![Stage Display size presets: Corner, 1/4, Half](gifs/stage-and-presets.gif)
+### Half / Full View
+![TwoMinLeft Stage Display in Half size](images/06-stage-display.png)
+
+### Corner View (compact overlay)
+![TwoMinLeft Stage Display in Corner size](images/06b-stage-corner.png)
 
 ---
 
-## 4. Share With Speakers (Same Wi-Fi or Remote)
+## 5. Settings (`Ctrl + ,`)
+
+Open **Settings** from the top menu bar (`Settings` or **`Ctrl + ,`**). It has three tabs:
+
+- **General**
+  - **Audio:** Turn chime alerts on/off and click **Sound Test** to check speaker volume before the session starts.
+  - **Window & Stage Display:** Pin windows on top (`T`), toggle Clean Mode (`H`), open **Stage Display (`D`)**, or open the draggable **Mini Timer (`I`)**.
+  - **Web Mirror:** Enable/disable the local mirror server, copy or open the LAN link, and start a free public link using **Pinggy (SSH)** or **Cloudflare Tunnel**.
+  - **Named Tunnel (optional):** Paste a Cloudflare Tunnel Token and custom domain URL if you own a domain and want a permanent link across multiple days. Stored locally on your PC only.
+  - **Queue & Speaker Messages:** Toggle auto-start after Buffer, message banner flash, and 15-second auto-clear.
+- **Guide:** Built-in quick reference and full keyboard shortcut list.
+- **About:** Current version (`v0.2`) and license details.
+
+![TwoMinLeft Settings window](images/07-settings.png)
+
+---
+
+## 6. Share With Speakers
 
 TwoMinLeft can show the live timer on any speaker's laptop or phone browser with no app install and no account needed.
 
-1. **Same Wi-Fi:** Open the link shown next to `Q&A` (for example, `http://192.168.x.x:8765`). Speakers pick their talk from the lobby and automatically connect when you start.
+1. **Same Wi-Fi:** Open the link shown next to `Q&A` (for example, `http://192.168.x.x:8765`). Speakers pick their talk from the lobby and automatically switch to live view when you start.
 2. **Different Wi-Fi or mobile data:**
-   - Press **`Ctrl + ,`** to open **Settings**.
+   - Open **Settings (`Ctrl + ,`) → Web Mirror**.
    - Click **Pinggy (SSH)** for an instant free link (60-minute limit), or **Cloudflare Tunnel** for a free link with no fixed time limit.
    - Inside **Queue (`Q`)**, click **Copy All Links** to share the lobby URL and each speaker's personal link (`?speaker=1`, `?speaker=2`, ...).
-3. **Optional custom domain:** If you already own a domain on Cloudflare, you can enter your Tunnel Token and URL in **Settings** for a permanent link that stays the same across a multi-day conference. Your token is saved only on your computer.
-
-![Sharing Web Mirror from Settings and Queue](gifs/share-mirror.gif)
+3. **Optional custom domain:** With a Cloudflare Named Tunnel, your link stays the same even if you restart your laptop.
 
 ---
 
@@ -64,7 +107,7 @@ TwoMinLeft can show the live timer on any speaker's laptop or phone browser with
 
 - **No Wi-Fi needed:** The timer works completely offline. Only speaker link sharing uses the network.
 - **Keep your laptop awake:** For long conference days, turn off sleep mode on the moderator laptop.
-- **Keyboard rescue:** Press **`=`** or **`-`** anytime to add or remove 30 seconds smoothly while a talk is running.
+- **Check audio early:** Use **Settings → Sound Test** before the first speaker starts.
 - **Safe `Esc` key:** Pressing **`Esc`** closes popups or exits fullscreen, and never accidentally quits the timer.
 
 [← Back to README](../README.md)
