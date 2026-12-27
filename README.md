@@ -2,6 +2,8 @@
 
 # ⏱️ TwoMinLeft
 
+*"No speech shall run past breaks."*
+
 **A free, simple timer for academic presentations, conferences, seminars, and moderated talks.**  
 Works offline. No account. No subscription.
 
