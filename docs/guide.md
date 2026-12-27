@@ -105,6 +105,10 @@ Instant free public link using built-in Windows `ssh.exe` (no install, no signup
 
 ![TwoMinLeft Settings with Pinggy SSH public link active](images/09-share-pinggy.png)
 
+When speakers open a free Pinggy link for the first time, Pinggy shows a one-time notice page. Tell speakers to click **Enter site** to go straight into the TwoMinLeft **Speaker Lobby** and **Live Timer** shown below. *(The IP address in this screenshot is masked.)*
+
+![Pinggy one-time warning page before entering TwoMinLeft](images/09b-pinggy-warning.png)
+
 ### Option B: Cloudflare Tunnel
 Free public link with no fixed time limit (requires `cloudflared`). Click **Cloudflare Tunnel**, wait about 5 to 15 seconds for the link to become reachable, then click **Copy Public URL**. For a permanent link across multiple conference days, paste your own Cloudflare **Token** and custom domain **URL** in the Named Tunnel row below (stored locally on your PC only).
 
