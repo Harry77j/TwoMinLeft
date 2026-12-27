@@ -1,6 +1,6 @@
 <div align="center">
 
-# ⏱️ TwoMinLeft
+# <img src="docs/logo.svg" alt="TwoMinLeft logo" width="38" height="38"> TwoMinLeft
 
 *"No speech shall run past breaks."*
 
