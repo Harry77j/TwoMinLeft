@@ -1,0 +1,23 @@
+# Build & Packaging Artifacts
+dist/
+build/
+*.spec
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local Runtime State (user-specific queues/configs)
+timer_config.json
+timer_queue.json
+
+# Logs & OS Files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Virtual Environments & IDE
+.venv/
+venv/
+.vscode/
+.idea/

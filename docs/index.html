@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conference Timer Mirror</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background: #000; color: #fff;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    height: 100vh; overflow: hidden; display: flex; flex-direction: column;
+    justify-content: space-between; align-items: center; padding: 36px 14px 12px;
+    border: 4px solid #000; transition: border-color 0.2s;
+  }
+  .toolbar {
+    position: fixed; top: 10px; right: 10px; display: flex; gap: 5px; z-index: 20; flex-wrap: wrap; justify-content: flex-end;
+  }
+  .left-toolbar {
+    position: fixed; top: 10px; left: 10px; display: flex; gap: 6px; z-index: 20;
+  }
+  .toolbar button, .left-toolbar button {
+    background: #1a1a1a; color: #d4d4d4; border: 1px solid #303030;
+    border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .toolbar button:hover, .left-toolbar button:hover { background: #303030; color: #fff; }
+  .toolbar button.active { background: #38bdf8; color: #000; border-color: #38bdf8; }
+  #lobby {
+    position: fixed; inset: 0; z-index: 30;
+    background: rgba(0, 0, 0, 0.96);
+    display: none; flex-direction: column; align-items: center;
+    padding: 48px 20px 28px; overflow-y: auto;
+  }
+  #lobby.show { display: flex; }
+  .lobby-inner { width: min(94vw, 680px); display: flex; flex-direction: column; gap: 14px; }
+  .lobby-head h1 { font-size: clamp(22px, 3.6vw, 32px); font-weight: 800; color: #fff; }
+  .lobby-head p { margin-top: 6px; color: #a3a3a3; font-size: 14px; line-height: 1.45; }
+  .lobby-stage-btn {
+    width: 100%; background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
+    border-radius: 10px; padding: 12px 16px; font-size: 15px; font-weight: 700;
+    cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center;
+  }
+  .lobby-stage-btn:hover { background: #273549; border-color: #38bdf8; }
+  .lobby-list { display: flex; flex-direction: column; gap: 8px; }
+  .lobby-item {
+    width: 100%; background: #0f0f0f; color: #fff; border: 1px solid #2a2a2a;
+    border-radius: 10px; padding: 13px 16px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    text-align: left; transition: border-color 0.15s, background 0.15s;
+  }
+  .lobby-item:hover { background: #1a1a1a; border-color: #38bdf8; }
+  .lobby-item.live { border-color: #22c55e; background: #07190f; }
+  .lobby-item.upnext { border-color: #a855f7; }
+  .lobby-item.done { opacity: 0.55; }
+  .lobby-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .lobby-num {
+    font-size: 13px; font-weight: 800; color: #94a3b8;
+    background: #1a1a1a; border-radius: 6px; padding: 4px 8px; flex-shrink: 0;
+  }
+  .lobby-title { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lobby-dur { font-size: 12px; color: #9ca3af; margin-top: 2px; }
+  .lobby-badges { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .pill {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+    letter-spacing: 0.03em; white-space: nowrap;
+  }
+  .pill-live { background: #22c55e; color: #000; }
+  .pill-next { background: #a855f7; color: #fff; }
+  .pill-wait { background: #312e81; color: #c7d2fe; }
+  .pill-done { background: #1f2937; color: #9ca3af; }
+  .pill-online { background: #052e16; color: #4ade80; border: 1px solid #166534; }
+  #turnToast {
+    position: fixed; top: 52px; left: 50%; transform: translateX(-50%);
+    background: #22c55e; color: #000; padding: 6px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; letter-spacing: 0.04em;
+    display: none; z-index: 25;
+  }
+  #title { font-size: clamp(18px, 3vw, 34px); font-weight: 700; color: #e5e5e5; margin-bottom: 10px; text-align: center; }
+  #badges { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 76px; }
+  #phase {
+    padding: 6px 26px; border-radius: 6px; font-size: clamp(18px, 3vw, 30px);
+    font-weight: 800; letter-spacing: 0.04em; background: #38bdf8; color: #000;
+  }
+  #status {
+    padding: 3px 16px; border-radius: 4px; font-size: clamp(12px, 1.8vw, 18px);
+    font-weight: 800; display: none;
+  }
+  #msg {
+    margin: 10px 0 4px; padding: 10px 24px; border-radius: 6px;
+    background: #facc15; color: #000; font-size: clamp(16px, 2.8vw, 30px);
+    font-weight: 800; text-align: center; max-width: 92vw; display: none;
+  }
+  #msg.flash { animation: msgpulse 0.9s infinite alternate; }
+  @keyframes msgpulse { from { background: #facc15; } to { background: #fef08a; } }
+  #clock {
+    font-size: clamp(44px, min(33vw, 72vh), 520px); font-weight: 800; line-height: 0.88;
+    font-variant-numeric: tabular-nums; margin: 0; letter-spacing: -0.02em;
+    text-align: center; width: 100%; flex: 1; min-height: 0; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; white-space: nowrap;
+  }
+  .bottom { width: min(94vw, 1280px); flex-shrink: 0; margin-top: 6px; }
+  .meta { display: flex; justify-content: space-between; font-size: clamp(12px, 1.6vw, 18px); color: #e5e5e5; margin-bottom: 6px; gap: 12px; }
+  .track { position: relative; width: 100%; height: clamp(18px, 4.5vh, 34px); background: #1a1a1a; border: 1px solid #303030; overflow: hidden; flex-shrink: 0; }
+  #bar { height: 100%; width: 100%; background: #38bdf8; transition: width 0.1s linear; }
+  #halfTick { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; border-left: 1px dashed #64748b; display: none; pointer-events: none; }
+  #warnTick { position: absolute; top: 0; bottom: 0; width: 2px; background: #f59e0b; display: none; pointer-events: none; }
+  #summary { text-align: center; margin-top: 6px; font-size: clamp(12px, 1.7vw, 19px); color: #b3b3b3; }
+  body.size-corner { padding: 32px 10px 8px; justify-content: space-between; align-items: stretch; }
+  body.size-corner #title, body.size-corner .meta, body.size-corner #summary, body.size-corner .left-toolbar { display: none; }
+  body.size-corner #badges { position: fixed; top: 6px; left: 8px; flex-direction: row; min-height: auto; gap: 4px; margin: 0; z-index: 5; }
+  body.size-corner #phase { font-size: 11px; padding: 2px 8px; }
+  body.size-corner #status { font-size: 10px; padding: 2px 7px; }
+  body.size-corner #clock { flex: 1; min-height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: clamp(32px, min(35vw, 72vh), 320px); margin: 0; line-height: 0.86; }
+  body.size-corner #msg { font-size: 12px; padding: 3px 8px; margin: 2px auto; max-width: 96vw; flex-shrink: 0; }
+  body.size-corner .bottom { width: 100%; flex-shrink: 0; margin-top: 6px; }
+  body.size-corner .track { height: clamp(14px, 5.5vh, 28px); }
+  body.size-quarter { padding: 34px 14px 12px; justify-content: space-between; align-items: center; }
+  body.size-quarter #title { font-size: clamp(13px, 2vw, 22px); margin-bottom: 2px; text-align: center; }
+  body.size-quarter #badges { flex-direction: row; min-height: auto; gap: 8px; margin-bottom: 2px; justify-content: center; }
+  body.size-quarter #phase { font-size: clamp(12px, 1.8vw, 20px); padding: 3px 14px; }
+  body.size-quarter #status { font-size: clamp(11px, 1.4vw, 15px); padding: 2px 10px; }
+  body.size-quarter #clock { flex: 1; display: flex; align-items: center; justify-content: center; font-size: clamp(44px, min(34vw, 74vh), 420px); margin: 0; line-height: 0.86; }
+  body.size-quarter #msg { font-size: clamp(12px, 1.8vw, 20px); padding: 4px 12px; margin: 2px auto; max-width: 92vw; }
+  body.size-quarter .bottom { width: 100%; }
+  body.size-quarter .meta { font-size: clamp(11px, 1.3vw, 14px); }
+  body.size-quarter .track { height: clamp(16px, 5vh, 30px); }
+  body.size-quarter #summary { font-size: clamp(11px, 1.3vw, 14px); }
+  body.size-half #clock { font-size: clamp(56px, min(34vw, 74vh), 480px); }
+  body.size-half .bottom { width: min(94vw, 1280px); }
+  body.mini { padding: 10px; justify-content: space-between; align-items: stretch; }
+  body.mini #title, body.mini .meta, body.mini #summary, body.mini .left-toolbar { display: none; }
+  body.mini #badges { flex-direction: row; min-height: auto; gap: 6px; margin-bottom: 2px; justify-content: center; }
+  body.mini #phase { font-size: 12px; padding: 2px 10px; }
+  body.mini #status { font-size: 11px; padding: 2px 8px; }
+  body.mini #clock { flex: 1; display: flex; align-items: center; justify-content: center; font-size: clamp(32px, min(35vw, 78vh), 320px); margin: 0; line-height: 0.86; }
+  body.mini #msg { font-size: 12px; padding: 4px 10px; margin: 2px auto; }
+  body.mini .bottom { width: 100%; }
+  body.mini .track { height: clamp(10px, 5vh, 22px); }
+  @media (max-width: 520px), (max-height: 320px) {
+    .toolbar button, .left-toolbar button { padding: 3px 7px; font-size: 11px; }
+    #title, .meta, #summary { display: none; }
+    #badges { flex-direction: row; min-height: auto; gap: 6px; }
+    #phase { font-size: clamp(11px, 3vw, 14px); padding: 3px 10px; }
+    #status { font-size: clamp(10px, 2.5vw, 12px); padding: 2px 8px; }
+    #clock { font-size: clamp(34px, 22vw, 84px); margin: 4px 0; }
+    .track { height: 9px; }
+  }
+  #connectOverlay {
+    display: none; position: fixed; inset: 0; z-index: 60;
+    background: #000; color: #fff; align-items: center; justify-content: center;
+    padding: 20px; font-family: "Segoe UI", Arial, sans-serif;
+  }
+  #connectOverlay.show { display: flex; }
+  .conn-card {
+    width: min(500px, 100%); background: #0d0d0d; border: 1px solid #303030;
+    border-radius: 14px; padding: 26px 24px;
+  }
+  .conn-card h1 { font-size: 20px; margin: 0 0 6px; }
+  .conn-card p { font-size: 13px; color: #b3b3b3; margin: 0 0 18px; line-height: 1.45; }
+  .conn-label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; text-transform: uppercase; margin: 12px 0 6px; }
+  .conn-input {
+    width: 100%; background: #1a1a1a; color: #fff; border: 1px solid #303030;
+    border-radius: 8px; padding: 10px 12px; font-size: 14px; font-family: Consolas, monospace;
+  }
+  .conn-input:focus { outline: none; border-color: #38bdf8; }
+  .conn-btn {
+    width: 100%; margin-top: 16px; background: #2563eb; color: #fff; border: 0;
+    border-radius: 8px; padding: 11px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+  }
+  .conn-btn:hover { background: #1d4ed8; }
+  .conn-tip { font-size: 11.5px; color: #94a3b8; margin-top: 14px; line-height: 1.45; }
+  #connBtn { display: none; }
+</style>
+</head>
+<body>
+<div class="left-toolbar">
+  <span id="syncDot" title="Live sync status" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f59e0b;margin-right:2px;flex-shrink:0;"></span>
+  <button id="connBtn" title="Change timer server URL">Server</button>
+  <button id="speakersBtn" style="display:none" title="Choose your talk from queue">Speakers</button>
+</div>
+<div class="toolbar">
+  <button id="szCorner" title="Small corner layout">Corner</button>
+  <button id="szQuarter" title="Quarter screen layout">¼</button>
+  <button id="szHalf" title="Half screen layout">Half</button>
+  <button id="szFull" title="Full layout">Full</button>
+  <button id="pipBtn" style="display:none" title="Pop out floating window">Pop-out</button>
+</div>
+<div id="connectOverlay">
+  <div class="conn-card">
+    <h1>Conference Timer — Live Viewer</h1>
+    <p>Paste the moderator's public HTTPS URL (Pinggy or Cloudflare Tunnel) to join the live countdown with event-driven SSE sync.</p>
+    <label class="conn-label" for="connUrl">Timer Server URL</label>
+    <input id="connUrl" class="conn-input" type="url" placeholder="https://xxxx.a.free.pinggy.link" autocomplete="off">
+    <label class="conn-label" for="connSpk">Speaker # (optional)</label>
+    <input id="connSpk" class="conn-input" type="number" min="1" placeholder="Leave blank for Lobby / Stage View">
+    <button id="connGo" class="conn-btn">Connect</button>
+    <div class="conn-tip">Tip: On HTTPS GitHub Pages, browsers block plain <code>http://</code> LAN IPs. Use the HTTPS tunnel link (<b>Pinggy SSH</b> or <b>Cloudflare Tunnel</b>) from Conference Timer v0.2.</div>
+  </div>
+</div>
+<div id="lobby">
+  <div class="lobby-inner">
+    <div class="lobby-head">
+      <h1>Conference Timer — Speaker Lobby</h1>
+      <p>Select your talk below to stand by. Your screen will automatically connect to the live timer as soon as the moderator starts your turn.</p>
+    </div>
+    <button id="stageViewBtn" class="lobby-stage-btn">
+      <span>Stage View (Follow Active Speaker)</span>
+      <span class="pill pill-live" id="stageNowPill">LIVE</span>
+    </button>
+    <div id="lobbyList" class="lobby-list"></div>
+  </div>
+</div>
+<div id="turnToast">CONNECTED • YOUR TURN</div>
+<div id="title"></div>
+<div id="badges">
+  <div id="phase">READY</div>
+  <div id="status"></div>
+</div>
+<div id="msg"></div>
+<div id="clock">00:00</div>
+<div class="bottom">
+  <div class="meta"><span id="meta"></span><span id="end"></span></div>
+  <div class="track"><div id="bar"></div><div id="halfTick"></div><div id="warnTick"></div></div>
+  <div id="summary"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const urlSpk = parseInt(new URLSearchParams(location.search).get('speaker') || '0', 10);
+const savedMode = sessionStorage.getItem('ct_mode') || '';
+const savedSpk = parseInt(sessionStorage.getItem('ct_speaker') || '0', 10);
+let selectedSpeaker = urlSpk > 0 ? urlSpk : (savedSpk > 0 ? savedSpk : 0);
+let viewMode = urlSpk > 0 ? 'speaker' : (savedMode || '');
+let lobbyOpen = false;
+let wasMyTurn = false;
+let lastLobbySig = '';
+let toastTimer = null;
+
+const fmtWait = sec => {
+  const s = Math.max(0, Math.round(sec || 0));
+  const m = Math.floor(s / 60), r = s % 60;
+  return m >= 60 ? `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m` : `${String(m).padStart(2,'0')}:${String(r).padStart(2,'0')}`;
+};
+const esc = t => String(t || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const selectSpeaker = num => {
+  selectedSpeaker = num;
+  viewMode = 'speaker';
+  lobbyOpen = false;
+  wasMyTurn = false;
+  sessionStorage.setItem('ct_mode', 'speaker');
+  sessionStorage.setItem('ct_speaker', String(num));
+  const _u = new URL(location.href); _u.searchParams.set('speaker', String(num)); history.replaceState(null, '', _u.toString());
+  $('lobby').classList.remove('show');
+  connectStream();
+};
+const selectStage = () => {
+  selectedSpeaker = 0;
+  viewMode = 'stage';
+  lobbyOpen = false;
+  wasMyTurn = false;
+  sessionStorage.setItem('ct_mode', 'stage');
+  sessionStorage.removeItem('ct_speaker');
+  const _u = new URL(location.href); _u.searchParams.delete('speaker'); history.replaceState(null, '', _u.toString());
+  $('lobby').classList.remove('show');
+  connectStream();
+};
+const renderLobby = s => {
+  const q = Array.isArray(s.queue) ? s.queue : [];
+  $('stageNowPill').textContent = s.active_index > 0 ? `#${s.active_index} • ${s.time}` : (s.phase || 'READY');
+  const sig = JSON.stringify([s.active_index, q.map(it => [it.num, it.title, it.done, it.online, Math.floor((it.est_wait_sec || 0) / 5)])]);
+  if (sig === lastLobbySig) return;
+  lastLobbySig = sig;
+  const list = $('lobbyList');
+  list.innerHTML = q.map(it => {
+    const isLive = s.active_index === it.num;
+    const isNext = s.active_index > 0 && it.num === s.active_index + 1 && !it.done;
+    const cls = isLive ? 'live' : (it.done ? 'done' : (isNext ? 'upnext' : ''));
+    const statusPill = isLive
+      ? '<span class="pill pill-live">● LIVE</span>'
+      : it.done
+        ? '<span class="pill pill-done">✓ DONE</span>'
+        : isNext
+          ? `<span class="pill pill-next">UP NEXT • ~${fmtWait(it.est_wait_sec)}</span>`
+          : `<span class="pill pill-wait">WAIT ~${fmtWait(it.est_wait_sec)}</span>`;
+    const onlinePill = it.online ? '<span class="pill pill-online">READY</span>' : '';
+    const dur = `${it.talk_min || '?'}m talk` + (it.qa_min && it.qa_min !== '0' ? ` + ${it.qa_min}m Q&A` : '');
+    return `<button class="lobby-item ${cls}" data-num="${it.num}">
+      <div class="lobby-left">
+        <span class="lobby-num">#${String(it.num).padStart(2,'0')}</span>
+        <div style="min-width:0">
+          <div class="lobby-title">${esc(it.title)}</div>
+          <div class="lobby-dur">${esc(dur)}</div>
+        </div>
+      </div>
+      <div class="lobby-badges">${onlinePill}${statusPill}</div>
+    </button>`;
+  }).join('');
+  list.querySelectorAll('.lobby-item').forEach(btn => {
+    btn.onclick = () => selectSpeaker(parseInt(btn.dataset.num, 10));
+  });
+};
+const showTurnToast = () => {
+  const el = $('turnToast');
+  el.style.display = 'block';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
+};
+const params0 = new URLSearchParams(location.search);
+let apiBase = (params0.get('api') || sessionStorage.getItem('ct_api') || '').trim().replace(/\/+$/, '');
+const openConnect = () => {
+  $('connUrl').value = apiBase;
+  $('connSpk').value = selectedSpeaker > 0 ? String(selectedSpeaker) : '';
+  $('connectOverlay').classList.add('show');
+};
+$('connBtn').style.display = 'inline-block';
+$('connBtn').onclick = openConnect;
+$('connGo').onclick = () => {
+  const raw = ($('connUrl').value || '').trim().replace(/\/+$/, '');
+  if (!raw) { $('connUrl').focus(); return; }
+  apiBase = raw;
+  sessionStorage.setItem('ct_api', apiBase);
+  const spkVal = parseInt($('connSpk').value || '0', 10);
+  const u = new URL(location.href);
+  u.searchParams.set('api', apiBase);
+  if (spkVal > 0) {
+    u.searchParams.set('speaker', String(spkVal));
+    selectedSpeaker = spkVal;
+    viewMode = 'speaker';
+    sessionStorage.setItem('ct_mode', 'speaker');
+    sessionStorage.setItem('ct_speaker', String(spkVal));
+  } else {
+    u.searchParams.delete('speaker');
+  }
+  history.replaceState(null, '', u.toString());
+  $('connectOverlay').classList.remove('show');
+  pollOnce();
+  connectStream();
+};
+const apiUrl = path => `${apiBase}${path}`;
+let lastState = null;
+let clockOffsetMs = 0;
+let sseSource = null;
+let pollTimer = null;
+let usingSse = false;
+const setSyncDot = (color, title) => {
+  const dot = $('syncDot');
+  if (!dot) return;
+  dot.style.background = color;
+  dot.title = title;
+};
+const fmtClockLocal = sec => {
+  const neg = sec < 0;
+  let total = Math.floor(Math.abs(sec));
+  if (!neg && sec > 0 && total === 0) total = sec > 0.05 ? 1 : 0;
+  const mins = Math.floor(total / 60), s = total % 60;
+  const hrs = Math.floor(mins / 60), m = mins % 60;
+  const prefix = (neg && total > 0) ? '-' : '';
+  return hrs > 0
+    ? `${prefix}${hrs}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
+    : `${prefix}${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+};
+const computeLiveRem = s => {
+  if (!s) return 0;
+  if (s.is_running && typeof s.ends_at_ms === 'number') {
+    const estNow = Date.now() + clockOffsetMs;
+    return (s.ends_at_ms - estNow) / 1000;
+  }
+  return (typeof s.remaining_sec === 'number') ? s.remaining_sec : 0;
+};
+const applyState = s => {
+  if (!s) return;
+  lastState = s;
+  if (typeof s.server_now === 'number') {
+    clockOffsetMs = s.server_now - Date.now();
+  }
+  const q = Array.isArray(s.queue) ? s.queue : [];
+  $('speakersBtn').style.display = q.length > 0 ? 'inline-block' : 'none';
+  if (q.length > 0 && viewMode === '' && selectedSpeaker === 0) {
+    lobbyOpen = true;
+  }
+  if (lobbyOpen && q.length > 0) {
+    renderLobby(s);
+    $('lobby').classList.add('show');
+  } else {
+    $('lobby').classList.remove('show');
+  }
+  if (s.message) {
+    $('msg').style.display = 'block';
+    $('msg').textContent = s.message;
+    $('msg').className = s.message_flash ? 'flash' : '';
+  } else {
+    $('msg').style.display = 'none';
+  }
+  const liveRem = computeLiveRem(s);
+  const deltaRem = (typeof s.remaining_sec === 'number') ? (liveRem - s.remaining_sec) : 0;
+  if (viewMode === 'speaker' && selectedSpeaker > 0 && q.length >= selectedSpeaker) {
+    const me = q[selectedSpeaker - 1];
+    if (s.active_index !== selectedSpeaker) {
+      wasMyTurn = false;
+      $('title').textContent = `#${me.num}  •  ${me.title}`;
+      $('status').style.display = 'none';
+      if (me.done) {
+        $('phase').textContent = 'DONE';
+        $('phase').style.background = '#22c55e';
+        $('phase').style.color = '#000';
+        $('clock').textContent = '00:00';
+        $('clock').style.color = '#22c55e';
+        $('meta').textContent = 'Your session has finished';
+        $('end').textContent = '';
+        $('summary').textContent = 'Thank you for presenting.';
+        $('bar').style.width = '100%';
+        $('bar').style.background = '#22c55e';
+        document.body.style.borderColor = '#22c55e';
+      } else {
+        const upNext = s.active_index > 0 && selectedSpeaker === s.active_index + 1;
+        const liveWait = Math.max(0, (me.est_wait_sec || 0) + (s.is_running ? deltaRem : 0));
+        $('phase').textContent = upNext ? 'UP NEXT' : 'WAITING';
+        $('phase').style.background = upNext ? '#a855f7' : '#6366f1';
+        $('phase').style.color = '#fff';
+        $('clock').textContent = fmtWait(liveWait);
+        $('clock').style.color = '#fff';
+        $('meta').textContent = 'Estimated wait until your turn';
+        $('end').textContent = s.active_index > 0 ? `Now: #${s.active_index} (${s.is_running ? fmtClockLocal(liveRem) : s.time})` : 'Starting soon';
+        $('summary').textContent = (s.title ? `Current speaker: ${s.title}  •  ` : '') + 'Auto-connects when moderator starts';
+        $('bar').style.width = '0%';
+        $('bar').style.background = upNext ? '#a855f7' : '#6366f1';
+        document.body.style.borderColor = upNext ? '#a855f7' : '#312e81';
+      }
+      fitClock($('clock'), window);
+      return;
+    } else if (!wasMyTurn) {
+      wasMyTurn = true;
+      showTurnToast();
+    }
+  }
+  $('title').textContent = s.title || '';
+  $('phase').textContent = s.phase || 'READY';
+  $('phase').style.background = s.phase_bg || '#38bdf8';
+  $('phase').style.color = s.phase_fg || '#000';
+
+  const dur = (typeof s.phase_duration === 'number') ? s.phase_duration : 0;
+  const warnSec = (typeof s.warn_sec === 'number') ? s.warn_sec : 0;
+  const isPhaseTimed = (s.phase_key === 'TALK' || s.phase_key === 'Q&A' || s.phase_key === 'BUFFER');
+  let displayClock = s.time || '00:00';
+  let displayClockColor = s.time_color || '#fff';
+  let barRatio = (typeof s.ratio === 'number') ? s.ratio : 1;
+  let barColor = s.bar_color || '#38bdf8';
+  let borderColor = s.border_color || '#000';
+  let statusText = s.status || '';
+  let statusBg = s.status_bg || '#f59e0b';
+  let statusFg = s.status_fg || '#000';
+
+  if (s.is_running && isPhaseTimed && dur > 0) {
+    displayClock = fmtClockLocal(liveRem);
+    barRatio = Math.max(0, Math.min(1, liveRem / dur));
+    if (liveRem < 0) {
+      displayClockColor = '#ef4444';
+      barColor = '#ef4444';
+      borderColor = '#ef4444';
+      statusText = 'OVERTIME';
+      statusBg = '#ef4444';
+      statusFg = '#fff';
+    } else if (warnSec > 0 && liveRem <= warnSec) {
+      displayClockColor = '#f59e0b';
+      barColor = '#f59e0b';
+      borderColor = '#f59e0b';
+      statusText = 'WARNING';
+      statusBg = '#f59e0b';
+      statusFg = '#000';
+    }
+  }
+
+  if (statusText) {
+    $('status').style.display = 'inline-block';
+    $('status').textContent = statusText;
+    $('status').style.background = statusBg;
+    $('status').style.color = statusFg;
+  } else {
+    $('status').style.display = 'none';
+  }
+  $('clock').textContent = displayClock;
+  $('clock').style.color = displayClockColor;
+  fitClock($('clock'), window);
+  $('meta').textContent = s.meta || '';
+  $('end').textContent = s.end_time || '';
+  $('bar').style.width = Math.max(0, Math.min(100, barRatio * 100)) + '%';
+  $('bar').style.background = barColor;
+  if ($('halfTick')) $('halfTick').style.display = s.show_half ? 'block' : 'none';
+  if ($('warnTick')) {
+    const wr = (typeof s.warn_ratio === 'number') ? s.warn_ratio : 0;
+    if (wr > 0 && wr < 1) {
+      $('warnTick').style.left = (wr * 100) + '%';
+      $('warnTick').style.display = 'block';
+    } else {
+      $('warnTick').style.display = 'none';
+    }
+  }
+  $('summary').textContent = s.summary || '';
+  document.body.style.borderColor = borderColor;
+};
+const speakerQuery = () => (viewMode === 'speaker' && selectedSpeaker > 0) ? `?speaker=${selectedSpeaker}` : '';
+async function pollOnce() {
+  try {
+    const r = await fetch(apiUrl(`/api/state${speakerQuery()}`), { cache: 'no-store' });
+    if (r.ok) {
+      applyState(await r.json());
+      if (!usingSse) setSyncDot('#f59e0b', 'Connected (polling fallback)');
+    } else {
+      setSyncDot('#ef4444', 'Disconnected — retrying...');
+    }
+  } catch (_) {
+    setSyncDot('#ef4444', 'Disconnected — retrying...');
+  }
+}
+function startPollingFallback() {
+  if (pollTimer) return;
+  usingSse = false;
+  setSyncDot('#f59e0b', 'Polling fallback (2s)');
+  pollOnce();
+  pollTimer = setInterval(pollOnce, 2000);
+}
+function stopPollingFallback() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+function connectStream() {
+  if (sseSource) { try { sseSource.close(); } catch (_) {} sseSource = null; }
+  if (!('EventSource' in window)) { startPollingFallback(); return; }
+  try {
+    sseSource = new EventSource(apiUrl(`/api/events${speakerQuery()}`));
+    sseSource.onopen = () => {
+      usingSse = true;
+      stopPollingFallback();
+      setSyncDot('#10b981', 'Live event stream connected');
+    };
+    sseSource.onmessage = ev => {
+      try {
+        usingSse = true;
+        stopPollingFallback();
+        setSyncDot('#10b981', 'Live event stream connected');
+        applyState(JSON.parse(ev.data));
+      } catch (_) {}
+    };
+    sseSource.onerror = () => {
+      startPollingFallback();
+    };
+  } catch (_) {
+    startPollingFallback();
+  }
+}
+setInterval(() => { if (lastState && lastState.is_running) applyState(lastState); }, 100);
+if (apiBase) {
+  sessionStorage.setItem('ct_api', apiBase);
+  pollOnce();
+  connectStream();
+} else {
+  openConnect();
+}
+$('speakersBtn').onclick = () => { lobbyOpen = !lobbyOpen; lastLobbySig = ''; $('lobby').classList.toggle('show', lobbyOpen); };
+$('stageViewBtn').onclick = selectStage;
+const sizeBtns = { corner: $('szCorner'), quarter: $('szQuarter'), half: $('szHalf'), full: $('szFull') };
+const isPopupWindow = () => window.name === 'ConferenceTimerMirrorPopup' || Boolean(window.opener && !window.opener.closed);
+const presetRect = mode => {
+  const al = screen.availLeft || 0, at = screen.availTop || 0;
+  const aw = screen.availWidth || screen.width || 1280;
+  const ah = screen.availHeight || screen.height || 720;
+  if (mode === 'corner') {
+    const w = 380, h = 225;
+    return { w, h, x: al + aw - w - 20, y: at + ah - h - 24 };
+  }
+  if (mode === 'quarter') {
+    const w = Math.max(500, Math.floor(aw / 2) - 20);
+    const h = Math.max(300, Math.floor(ah / 2) - 36);
+    return { w, h, x: al + aw - w - 16, y: at + ah - h - 24 };
+  }
+  if (mode === 'half') {
+    const w = Math.max(700, Math.floor(aw * 0.72));
+    const h = Math.max(440, Math.floor(ah * 0.72));
+    return { w, h, x: al + Math.floor((aw - w) / 2), y: at + Math.floor((ah - h) / 2) };
+  }
+  return { w: aw, h: ah, x: al, y: at };
+};
+const _fitCanvas = document.createElement('canvas');
+const _fitCtx = _fitCanvas.getContext('2d');
+const fitClock = (el, win) => {
+  if (!el || !win || !_fitCtx) return;
+  const cw = el.clientWidth || win.innerWidth;
+  const ch = el.clientHeight || (win.innerHeight * 0.65);
+  if (cw < 80 || ch < 36) return;
+  const txt = (el.textContent || '00:00').trim();
+  const tmpl = (txt.split(':').length === 3) ? '0:00:00' : (txt.startsWith('-') ? '-00:00' : '00:00');
+  const cs = win.getComputedStyle(el);
+  const fam = cs.fontFamily || 'Segoe UI, sans-serif';
+  const weight = cs.fontWeight || '800';
+  const availW = cw * 0.96;
+  const availH = ch * 0.86;
+  let lo = 16, hi = 720, best = 16;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    _fitCtx.font = `${weight} ${mid}px ${fam}`;
+    const w = _fitCtx.measureText(tmpl).width;
+    const h = mid * 0.78;
+    if (w <= availW && h <= availH) { best = mid; lo = mid + 1; }
+    else { hi = mid - 1; }
+  }
+  el.style.fontSize = best + 'px';
+};
+window.addEventListener('resize', () => fitClock($('clock'), window));
+const applySizeClass = mode => {
+  document.body.classList.remove('size-corner', 'size-quarter', 'size-half', 'mini');
+  if (mode === 'corner' || mode === 'quarter' || mode === 'half') document.body.classList.add('size-' + mode);
+  Object.entries(sizeBtns).forEach(([k, b]) => b && b.classList.toggle('active', k === mode));
+  sessionStorage.setItem('ct_size', mode);
+  requestAnimationFrame(() => fitClock($('clock'), window));
+};
+const controlWindowSize = mode => {
+  const r = presetRect(mode);
+  if (isPopupWindow()) {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    applySizeClass(mode);
+    try { window.resizeTo(r.w, r.h); window.moveTo(r.x, r.y); } catch (_) {}
+    return;
+  }
+  // Regular browser tab: open/focus a real popup window so the OS window itself resizes!
+  const url = new URL(location.href);
+  url.searchParams.set('mode', mode);
+  const feat = `popup=yes,resizable=yes,scrollbars=no,width=${r.w},height=${r.h},left=${r.x},top=${r.y}`;
+  const pop = window.open(url.toString(), 'ConferenceTimerMirrorPopup', feat);
+  if (pop) {
+    try { pop.focus(); } catch (_) {}
+    // Keep the parent tab cleanly sized (never squash a full browser tab into a tiny corner)
+    applySizeClass('full');
+  } else {
+    // Popup blocked fallback: apply CSS layout inside the current tab
+    applySizeClass(mode);
+  }
+};
+const initMode = new URLSearchParams(location.search).get('mode') || sessionStorage.getItem('ct_size') || 'full';
+applySizeClass(isPopupWindow() ? initMode : 'full');
+if (isPopupWindow() && initMode !== 'full') {
+  const r = presetRect(initMode);
+  try { window.resizeTo(r.w, r.h); window.moveTo(r.x, r.y); } catch (_) {}
+}
+sizeBtns.corner.onclick = () => controlWindowSize('corner');
+sizeBtns.quarter.onclick = () => controlWindowSize('quarter');
+sizeBtns.half.onclick = () => controlWindowSize('half');
+sizeBtns.full.onclick = () => {
+  if (isPopupWindow()) {
+    applySizeClass('full');
+    const r = presetRect('full');
+    try { window.resizeTo(r.w, r.h); window.moveTo(r.x, r.y); } catch (_) {}
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  } else {
+    applySizeClass('full');
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  }
+};
+if ('documentPictureInPicture' in window) {
+  $('pipBtn').style.display = 'inline-block';
+  $('pipBtn').onclick = async () => {
+    try {
+      const sz = sessionStorage.getItem('ct_size') || 'corner';
+      const dims = sz === 'quarter' ? { width: 460, height: 220 } : sz === 'half' ? { width: 640, height: 320 } : { width: 310, height: 135 };
+      const pip = await window.documentPictureInPicture.requestWindow(dims);
+      pip.document.head.innerHTML = document.head.innerHTML;
+      pip.document.body.className = 'mini';
+      pip.document.body.innerHTML = '<div id="badges"><div id="phase"></div><div id="status"></div></div><div id="msg"></div><div id="clock">00:00</div><div class="bottom"><div class="track"><div id="bar"></div></div></div>';
+      const sync = setInterval(() => {
+        if (pip.closed) { clearInterval(sync); return; }
+        for (const k of ['phase','status','msg','clock','bar']) {
+          const src = $(k), dst = pip.document.getElementById(k);
+          if (src && dst) { dst.textContent = src.textContent; dst.style.cssText = src.style.cssText; dst.className = src.className; }
+        }
+        fitClock(pip.document.getElementById('clock'), pip);
+        pip.document.body.style.borderColor = document.body.style.borderColor;
+      }, 250);
+    } catch (_) {}
+  };
+}
+</script>
+</body>
+</html>
