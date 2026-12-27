@@ -1973,7 +1973,8 @@ class ConferenceTimerApp:
             cursor="hand2",
         )
         self._attach_hover(btn, bg, hover_bg)
-        self._control_buttons.append(btn)
+        if btn.winfo_toplevel() is self.root:
+            self._control_buttons.append(btn)
         return btn
 
     def _attach_hover(self, widget: tk.Button, normal_bg: str, hover_bg: str) -> None:
@@ -2194,6 +2195,7 @@ class ConferenceTimerApp:
             entry.configure(font=(UI_FONT, entry_size, weight))
         for btn in self._preset_buttons:
             btn.configure(font=(UI_FONT, preset_size, "bold"), padx=max(7, int(9 * self._scale)), pady=max(4, int(5 * self._scale)))
+        self._control_buttons = [b for b in self._control_buttons if b.winfo_exists()]
         for btn in self._control_buttons:
             btn.configure(font=(UI_FONT, btn_size, "bold"), padx=btn_px, pady=btn_py)
 
