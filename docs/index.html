@@ -2,18 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <title>TwoMinLeft Mirror</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; overflow: hidden; }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   body {
+    position: fixed; inset: 0;
     background: #000; color: #fff;
     font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-    height: 100vh; overflow: hidden; display: flex; flex-direction: column;
-    justify-content: space-between; align-items: center; padding: 36px 14px 12px;
+    height: 100vh; height: 100dvh; overflow: hidden; display: flex; flex-direction: column;
+    justify-content: space-between; align-items: center;
+    padding: max(42px, calc(env(safe-area-inset-top) + 34px)) max(14px, env(safe-area-inset-right)) max(14px, calc(env(safe-area-inset-bottom) + 10px)) max(14px, env(safe-area-inset-left));
     border: 4px solid #000; transition: border-color 0.2s;
   }
   .toolbar {
@@ -35,27 +37,27 @@
     padding: 48px 20px 28px; overflow-y: auto;
   }
   #lobby.show { display: flex; }
-  .lobby-inner { width: min(94vw, 680px); display: flex; flex-direction: column; gap: 14px; }
-  .lobby-head h1 { font-size: clamp(22px, 3.6vw, 32px); font-weight: 800; color: #fff; }
-  .lobby-head p { margin-top: 6px; color: #a3a3a3; font-size: 14px; line-height: 1.45; }
+  .lobby-inner { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 14px; }
+  .lobby-head h1 { font-size: clamp(20px, 5vw, 32px); font-weight: 800; color: #fff; }
+  .lobby-head p { margin-top: 6px; color: #a3a3a3; font-size: 13px; line-height: 1.45; }
   .lobby-stage-btn {
     width: 100%; background: #1e293b; color: #e2e8f0; border: 1px solid #334155;
-    border-radius: 10px; padding: 12px 16px; font-size: 15px; font-weight: 700;
+    border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 700; gap: 8px;
     cursor: pointer; text-align: left; display: flex; justify-content: space-between; align-items: center;
   }
   .lobby-stage-btn:hover { background: #273549; border-color: #38bdf8; }
-  .lobby-list { display: flex; flex-direction: column; gap: 8px; }
+  .lobby-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
   .lobby-item {
-    width: 100%; background: #0f0f0f; color: #fff; border: 1px solid #2a2a2a;
-    border-radius: 10px; padding: 13px 16px; cursor: pointer;
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    text-align: left; transition: border-color 0.15s, background 0.15s;
+    width: 100%; max-width: 100%; background: #0f0f0f; color: #fff; border: 1px solid #2a2a2a;
+    border-radius: 10px; padding: 12px 14px; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    text-align: left; transition: border-color 0.15s, background 0.15s; overflow: hidden;
   }
   .lobby-item:hover { background: #1a1a1a; border-color: #38bdf8; }
   .lobby-item.live { border-color: #22c55e; background: #07190f; }
   .lobby-item.upnext { border-color: #a855f7; }
   .lobby-item.done { opacity: 0.55; }
-  .lobby-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .lobby-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; }
   .lobby-num {
     font-size: 13px; font-weight: 800; color: #94a3b8;
     background: #1a1a1a; border-radius: 6px; padding: 4px 8px; flex-shrink: 0;
@@ -140,13 +142,19 @@
   body.mini .bottom { width: 100%; }
   body.mini .track { height: clamp(10px, 5vh, 22px); }
   @media (max-width: 520px), (max-height: 320px) {
-    .toolbar button, .left-toolbar button { padding: 3px 7px; font-size: 11px; }
-    #title, .meta, #summary { display: none; }
-    #badges { flex-direction: row; min-height: auto; gap: 6px; }
-    #phase { font-size: clamp(11px, 3vw, 14px); padding: 3px 10px; }
-    #status { font-size: clamp(10px, 2.5vw, 12px); padding: 2px 8px; }
-    #clock { font-size: clamp(34px, 22vw, 84px); margin: 4px 0; }
-    .track { height: 9px; }
+    body { padding: max(46px, calc(env(safe-area-inset-top) + 38px)) 12px max(16px, calc(env(safe-area-inset-bottom) + 12px)); }
+    .toolbar button, .left-toolbar button { padding: 4px 8px; font-size: 11px; }
+    #title { font-size: 16px; margin-bottom: 4px; }
+    .meta, #summary { font-size: 11px; }
+    #badges { flex-direction: row; min-height: auto; gap: 6px; margin-bottom: 2px; }
+    #phase { font-size: clamp(12px, 3.4vw, 16px); padding: 3px 12px; }
+    #status { font-size: clamp(10px, 2.8vw, 13px); padding: 2px 8px; }
+    #clock { flex: 1 1 auto; min-height: 0; margin: 4px 0; }
+    .bottom { width: 100%; flex: 0 0 auto; margin-top: 6px; }
+    .track { height: 16px; }
+  }
+  @media (hover: none) and (pointer: coarse) {
+    #szCorner, #szQuarter, #szHalf, #pipBtn { display: none !important; }
   }
   #connectOverlay {
     display: none; position: fixed; inset: 0; z-index: 60;
@@ -622,7 +630,22 @@ const applySizeClass = mode => {
   sessionStorage.setItem('ct_size', mode);
   requestAnimationFrame(() => fitClock($('clock'), window));
 };
+const isTouchMobile = () => window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+const toggleMobileFullscreen = () => {
+  const el = document.documentElement;
+  if (document.fullscreenElement) {
+    document.exitFullscreen?.();
+  } else if (el.requestFullscreen) {
+    el.requestFullscreen().catch(() => {});
+  } else if (el.webkitRequestFullscreen) {
+    try { el.webkitRequestFullscreen(); } catch (_) {}
+  }
+};
 const controlWindowSize = mode => {
+  if (isTouchMobile()) {
+    toggleMobileFullscreen();
+    return;
+  }
   const r = presetRect(mode);
   if (isPopupWindow()) {
     if (document.fullscreenElement) document.exitFullscreen?.();
