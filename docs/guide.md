@@ -4,7 +4,7 @@ A simple visual guide for students, professors, and session chairs running a tal
 
 [← Back to README](../README.md)
 
-**Sections:** [1. Play, Pause & Warning](#1-play-pause-and-warning) • [2. Speaker Queue](#2-speaker-queue-q) • [3. Live Messages](#3-live-messages-s) • [4. Stage Display](#4-stage-display-d) • [5. Settings](#5-settings-ctrl--) • [6. Share With Speakers](#6-share-with-speakers) • [Quick Tips](#quick-tips-for-smooth-sessions)
+**Sections:** [1. Play, Pause & Warning](#1-play-pause-and-warning) • [2. Speaker Queue](#2-speaker-queue-q) • [3. Live Messages](#3-live-messages-s) • [4. Stage Display](#4-stage-display-d) • [5. Settings](#5-settings-ctrl--) • [6. Session Log](#6-session-log-l) • [7. Share With Speakers](#7-share-with-speakers) • [Quick Tips](#quick-tips-for-smooth-sessions)
 
 ---
 
@@ -90,16 +90,36 @@ Open **Settings** from the top menu bar (`Settings` or **`Ctrl + ,`**). It has t
 
 ---
 
-## 6. Share With Speakers
+## 6. Session Log (`L`)
+
+Press **`L`** to open **Completed Sessions** and review how each talk actually went.
+
+- Every finished talk is recorded with its finish time, speaker name, actual Talk time vs planned Talk time, and actual Q&A time vs planned Q&A time.
+- Click **Export CSV** to save the full session record for department reports or conference notes.
+- Click **Clear Log** to wipe the list before starting a new session.
+- Press **`Esc`** (or click **Close**) to dismiss the window safely without stopping the timer.
+
+![TwoMinLeft Session Log window](images/08-session-log.png)
+
+---
+
+## 7. Share With Speakers
 
 TwoMinLeft can show the live timer on any speaker's laptop or phone browser with no app install and no account needed.
 
 1. **Same Wi-Fi:** Open the link shown next to `Q&A` (for example, `http://192.168.x.x:8765`). Speakers pick their talk from the lobby and automatically switch to live view when you start.
-2. **Different Wi-Fi or mobile data:**
-   - Open **Settings (`Ctrl + ,`) → Web Mirror**.
-   - Click **Pinggy (SSH)** for an instant free link (60-minute limit), or **Cloudflare Tunnel** for a free link with no fixed time limit.
-   - Inside **Queue (`Q`)**, click **Copy All Links** to share the lobby URL and each speaker's personal link (`?speaker=1`, `?speaker=2`, ...).
-3. **Optional custom domain:** With a Cloudflare Named Tunnel, your link stays the same even if you restart your laptop.
+2. **Different Wi-Fi or mobile data:** Open **Settings (`Ctrl + ,`) → Web Mirror** and pick one of the two free options below.
+3. **Share personal links:** Inside **Queue (`Q`)**, click **Copy All Links** to copy the lobby link and every speaker's personal link (`?speaker=1`, `?speaker=2`, ...) in one click.
+
+### Option A: Pinggy (SSH)
+Instant free public link using built-in Windows `ssh.exe` (no install, no signup, 60-minute limit per link). Click **Pinggy (SSH)**, wait a moment for the blue URL to appear, then click **Copy Public URL**.
+
+![TwoMinLeft Settings with Pinggy SSH public link active](images/09-share-pinggy.png)
+
+### Option B: Cloudflare Tunnel
+Free public link with no fixed time limit (requires `cloudflared`). Click **Cloudflare Tunnel**, wait about 5 to 15 seconds for the link to become reachable, then click **Copy Public URL**. For a permanent link across multiple conference days, paste your own Cloudflare **Token** and custom domain **URL** in the Named Tunnel row below (stored locally on your PC only).
+
+![TwoMinLeft Settings with Cloudflare Tunnel public link active](images/10-share-cloudflare.png)
 
 ---
 
