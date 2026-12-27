@@ -401,11 +401,13 @@ const computeLiveRem = s => {
   }
   return (typeof s.remaining_sec === 'number') ? s.remaining_sec : 0;
 };
-const applyState = s => {
+const applyState = (s, isFresh = false) => {
   if (!s) return;
-  lastState = s;
-  if (typeof s.server_now === 'number') {
-    clockOffsetMs = s.server_now - Date.now();
+  if (isFresh) {
+    lastState = s;
+    if (typeof s.server_now === 'number') {
+      clockOffsetMs = s.server_now - Date.now();
+    }
   }
   const q = Array.isArray(s.queue) ? s.queue : [];
   $('speakersBtn').style.display = q.length > 0 ? 'inline-block' : 'none';
@@ -537,7 +539,7 @@ async function pollOnce() {
   try {
     const r = await fetch(apiUrl(`/api/state${speakerQuery()}`), { cache: 'no-store' });
     if (r.ok) {
-      applyState(await r.json());
+      applyState(await r.json(), true);
       if (!usingSse) setSyncDot('#f59e0b', 'Connected (polling fallback)');
     } else {
       setSyncDot('#ef4444', 'Disconnected — retrying...');
@@ -571,7 +573,7 @@ function connectStream() {
         usingSse = true;
         stopPollingFallback();
         setSyncDot('#10b981', 'Live event stream connected');
-        applyState(JSON.parse(ev.data));
+        applyState(JSON.parse(ev.data), true);
       } catch (_) {}
     };
     sseSource.onerror = () => {
@@ -581,7 +583,13 @@ function connectStream() {
     startPollingFallback();
   }
 }
-setInterval(() => { if (lastState && lastState.is_running) applyState(lastState); }, 100);
+setInterval(() => { if (lastState && lastState.is_running) applyState(lastState, false); }, 100);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    pollOnce();
+    if (!usingSse || !sseSource || sseSource.readyState === 2) connectStream();
+  }
+});
 pollOnce();
 connectStream();
 $('speakersBtn').onclick = () => { lobbyOpen = !lobbyOpen; lastLobbySig = ''; $('lobby').classList.toggle('show', lobbyOpen); };
