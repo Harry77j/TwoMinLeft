@@ -17,7 +17,7 @@ Zero-dependency Python `tkinter` timer built for academic conferences, seminars,
   - Automatic 2s polling fallback if an SSE connection drops (status dot in top-left: green = SSE, amber = polling, red = reconnecting).
   - Real popup window resizing for **Corner / ¼ / Half / Full** + **Pop-out** Picture-in-Picture support + **Speaker Lobby** (`/?speaker=1`, `/?speaker=2`, ...).
 - **Public Tunnel Options (Zero Signup):**
-  - **Pinggy (SSH):** Uses built-in Windows `ssh.exe` (`a.pinggy.io`) — fast fallback with no DNS propagation wait.
+  - **Pinggy (SSH):** Uses built-in Windows `ssh.exe` (`free.pinggy.io:443`) — fast fallback with no DNS propagation wait (free tier: 60-minute tunnel limit).
   - **Cloudflare Quick Tunnel:** Uses `cloudflared` (system PATH or beside `.exe`). Note: newly generated `trycloudflare.com` subdomains can take 5–40s for DNS propagation; verify before sharing.
   - Main UI `Public (CF)` toggle and Queue `Copy All Links` button support whichever tunnel is active.
 - **Standalone GitHub Pages Viewer (`docs/index.html`):** Static frontend supporting `?api=https://<tunnel-url>&speaker=1` (hosted once by the repo owner; end users and speakers need **no GitHub account**).

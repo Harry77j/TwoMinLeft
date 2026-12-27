@@ -5574,13 +5574,14 @@ class ConferenceTimerApp:
             proc = subprocess.Popen(
                 [
                     ssh_exe,
+                    "-T",
                     "-o", "StrictHostKeyChecking=no",
                     "-o", "UserKnownHostsFile=NUL",
                     "-o", "ServerAliveInterval=30",
                     "-o", "ExitOnForwardFailure=yes",
                     "-p", "443",
                     f"-R0:127.0.0.1:{self._web_port}",
-                    "a.pinggy.io",
+                    "free.pinggy.io",
                 ],
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
@@ -5600,11 +5601,13 @@ class ConferenceTimerApp:
         self._show_notice("Starting Pinggy SSH tunnel...", COLOR_WARN)
 
         def _reader() -> None:
-            url_re = re.compile(r"https://[a-zA-Z0-9.-]+\.pinggy\.(?:link|io)")
+            url_re = re.compile(
+                r"https://(?!dashboard\.)[a-zA-Z0-9-]+\.(?:[a-zA-Z0-9-]+\.)*(?:pinggy(?:-free)?\.link|free\.pinggy\.net)"
+            )
             assert proc.stdout is not None
             for line in proc.stdout:
                 m = url_re.search(line)
-                if m:
+                if m and not self._pg_url and not self._pg_pending_url:
                     self._pg_pending_url = m.group(0)
 
         threading.Thread(target=_reader, daemon=True).start()
