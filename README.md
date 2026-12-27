@@ -14,11 +14,9 @@ Works offline. No account. No subscription.
 
 </div>
 
-<!--
-  Demo / Screenshots:
-  Add a screenshot or short GIF/video here once you capture the UI.
-  Example: ![TwoMinLeft main screen](docs/demo.gif)
--->
+<p align="center">
+  <img src="docs/demo.gif" alt="TwoMinLeft fast-forward demo: Ready, Talk, Warning, Live Message, Overtime, Q&A, Buffer, Stage Display" width="840">
+</p>
 
 ---
 
