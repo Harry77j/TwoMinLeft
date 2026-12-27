@@ -4,7 +4,7 @@ A simple visual guide for students, professors, and session chairs running a tal
 
 [← Back to README](../README.md)
 
-**Sections:** [1. Play, Pause & Warning](#1-play-pause-and-warning) • [2. Speaker Queue](#2-speaker-queue-q) • [3. Live Messages](#3-live-messages-s) • [4. Stage Display](#4-stage-display-d) • [5. Settings](#5-settings-ctrl--) • [6. Session Log](#6-session-log-l) • [7. Share With Speakers](#7-share-with-speakers) • [Quick Tips](#quick-tips-for-smooth-sessions)
+**Sections:** [1. Play, Pause & Warning](#1-play-pause-and-warning) • [2. Speaker Queue](#2-speaker-queue-q) • [3. Live Messages](#3-live-messages-s) • [4. Stage Display](#4-stage-display-d) • [5. Session Log](#5-session-log-l) • [6. Share With Speakers](#6-share-with-speakers) • [7. Settings](#7-settings-ctrl--) • [Quick Tips](#quick-tips-for-smooth-sessions)
 
 ---
 
@@ -73,24 +73,7 @@ Press **`D`** to open a clean speaker-only clock for a projector, confidence mon
 
 ---
 
-## 5. Settings (`Ctrl + ,`)
-
-Open **Settings** from the top menu bar (`Settings` or **`Ctrl + ,`**). It has three tabs:
-
-- **General**
-  - **Audio:** Turn chime alerts on/off and click **Sound Test** to check speaker volume before the session starts.
-  - **Window & Stage Display:** Pin windows on top (`T`), toggle Clean Mode (`H`), open **Stage Display (`D`)**, or open the draggable **Mini Timer (`I`)**.
-  - **Web Mirror:** Enable/disable the local mirror server, copy or open the LAN link, and start a free public link using **Pinggy (SSH)** or **Cloudflare Tunnel**.
-  - **Named Tunnel (optional):** Paste a Cloudflare Tunnel Token and custom domain URL if you own a domain and want a permanent link across multiple days. Stored locally on your PC only.
-  - **Queue & Speaker Messages:** Toggle auto-start after Buffer, message banner flash, and 15-second auto-clear.
-- **Guide:** Built-in quick reference and full keyboard shortcut list.
-- **About:** Current version (`v0.2`) and license details.
-
-![TwoMinLeft Settings window](images/07-settings.png)
-
----
-
-## 6. Session Log (`L`)
+## 5. Session Log (`L`)
 
 Press **`L`** to open **Completed Sessions** and review how each talk actually went.
 
@@ -103,12 +86,18 @@ Press **`L`** to open **Completed Sessions** and review how each talk actually w
 
 ---
 
-## 7. Share With Speakers
+## 6. Share With Speakers
 
 TwoMinLeft can show the live timer on any speaker's laptop or phone browser with no app install and no account needed.
 
+| Option | Best for | Setup | Time limit |
+| --- | --- | --- | --- |
+| **Same Wi-Fi** | Same room or campus network | Built in (already on) | None |
+| **Pinggy (SSH)** | Quick remote sharing | Uses built-in Windows `ssh.exe` | 60 min per link |
+| **Cloudflare Tunnel** | Full-day conferences | Free `cloudflared` helper | No fixed limit |
+
 1. **Same Wi-Fi:** Open the link shown next to `Q&A` (for example, `http://192.168.x.x:8765`). Speakers pick their talk from the lobby and automatically switch to live view when you start.
-2. **Different Wi-Fi or mobile data:** Open **Settings (`Ctrl + ,`) → Web Mirror** and pick one of the two free options below.
+2. **Different Wi-Fi or mobile data:** Open **Settings (`Ctrl + ,`) → Web Mirror** and pick **Pinggy (SSH)** or **Cloudflare Tunnel** below.
 3. **Share personal links:** Inside **Queue (`Q`)**, click **Copy All Links** to copy the lobby link and every speaker's personal link (`?speaker=1`, `?speaker=2`, ...) in one click.
 
 ### Option A: Pinggy (SSH)
@@ -123,13 +112,32 @@ Free public link with no fixed time limit (requires `cloudflared`). Click **Clou
 
 ### What Speakers See in Their Browser
 
-When a speaker opens the shared link (same Wi-Fi, Pinggy, or Cloudflare), they first see the **Speaker Lobby** and pick their talk. No app install or login needed.
+Whether they join over same Wi-Fi, Pinggy, or Cloudflare, speakers see the exact same clean web page with no app install or login needed.
+
+1. **Speaker Lobby:** First, they pick their talk from the list (or choose **Stage View** to follow the active speaker).
 
 ![TwoMinLeft Speaker Lobby in web browser](images/11-web-lobby.png)
 
-As soon as you start their turn, their browser switches automatically to the **Live Timer** view with the shrinking progress bar, phase badge, and size presets (**Corner**, **¼**, **Half**, **Full**, or **Pop-out**).
+2. **Live Timer:** As soon as you start their turn, their browser switches automatically to the live countdown with a shrinking progress bar, phase badge, and size presets (**Corner**, **¼**, **Half**, **Full**, or **Pop-out**).
 
 ![TwoMinLeft Live Speaker Timer in web browser](images/12-web-live-timer.png)
+
+---
+
+## 7. Settings (`Ctrl + ,`)
+
+Open **Settings** from the top menu bar (`Settings` or **`Ctrl + ,`**). It has three tabs:
+
+- **General**
+  - **Audio:** Turn chime alerts on/off and click **Sound Test** to check speaker volume before the session starts.
+  - **Window & Stage Display:** Pin windows on top (`T`), toggle Clean Mode (`H`), open **Stage Display (`D`)**, or open the draggable **Mini Timer (`I`)**.
+  - **Web Mirror:** Enable/disable the local mirror server, copy or open the LAN link, and start a free public link using **Pinggy (SSH)** or **Cloudflare Tunnel**.
+  - **Named Tunnel (optional):** Paste a Cloudflare Tunnel Token and custom domain URL if you own a domain and want a permanent link across multiple days. Stored locally on your PC only.
+  - **Queue & Speaker Messages:** Toggle auto-start after Buffer, message banner flash, and 15-second auto-clear.
+- **Guide:** Built-in quick reference and full keyboard shortcut list.
+- **About:** Current version (`v0.2`) and license details.
+
+![TwoMinLeft Settings window](images/07-settings.png)
 
 ---
 
