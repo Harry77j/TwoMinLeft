@@ -121,6 +121,16 @@ Free public link with no fixed time limit (requires `cloudflared`). Click **Clou
 
 ![TwoMinLeft Settings with Cloudflare Tunnel public link active](images/10-share-cloudflare.png)
 
+### What Speakers See in Their Browser
+
+When a speaker opens the shared link (same Wi-Fi, Pinggy, or Cloudflare), they first see the **Speaker Lobby** and pick their talk. No app install or login needed.
+
+![TwoMinLeft Speaker Lobby in web browser](images/11-web-lobby.png)
+
+As soon as you start their turn, their browser switches automatically to the **Live Timer** view with the shrinking progress bar, phase badge, and size presets (**Corner**, **¼**, **Half**, **Full**, or **Pop-out**).
+
+![TwoMinLeft Live Speaker Timer in web browser](images/12-web-live-timer.png)
+
 ---
 
 ## Quick Tips for Smooth Sessions
