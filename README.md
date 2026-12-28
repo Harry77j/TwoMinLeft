@@ -28,14 +28,13 @@
 2. Double-click to open (no install, no account, works completely offline).
 3. Press **`Enter`** or **`Space`** to start timing.
 
-> **Windows SmartScreen note:** Because this free open-source `.exe` is unsigned, Windows may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway**.  
-> **SHA256 (`TwoMinLeft_v0.2.exe`):** `B92435BDE91721DBBCC9D6A61C4D9F95382259190825CE8D951D487F624E1FDC`  
-> Prefer not to run a prebuilt binary? Run directly from Python source (Python 3.10+, zero extra packages):
-> ```bash
-> git clone https://github.com/Harry77j/TwoMinLeft.git
-> cd TwoMinLeft
-> python timer_app.py
-> ```
+**Core keys:** `Enter` Start/Pause • `N` Next • `D` Second screen • `S` Message
+
+> First launch shows a blue Windows box? Click **More info → Run anyway** (one time, because this free open-source app is unsigned).
+
+<p align="center">
+  <img src="docs/images/smartscreen-steps.png" alt="Windows SmartScreen one-time steps: click More info, then click Run anyway" width="680">
+</p>
 
 ---
 
@@ -47,22 +46,24 @@ Built for session chairs, students, and professors who just need a reliable time
 - **Big, clear numbers:** Pure black background, amber warning, red overtime, and optional chime alerts.
 - **Second screen (`D`):** Clean speaker-only display with one-click sizes (**Corner | ¼ | Half | Full**).
 - **Live messages (`S`):** Quietly show notes like *"Wrap up"* or *"Please speak closer to the mic"*.
-- **Same Wi-Fi phone mirror (default):** Share directly over local Wi-Fi with **no internet and no external servers**.
+- **Phone view when you need it:** Follow the timer from your phone or share a link with speakers.
 
 ---
 
-## Privacy & Sharing (Local Default, Tunnels Optional)
+## Offline by Default (Optional Phone View)
 
-- **Default mode (Offline / Same Wi-Fi LAN):** Your timer and speaker data stay strictly on your laptop and local network. No external servers, no telemetry, no account.
-- **Optional external links (Opt-in only):** Only if speakers are on a *different* Wi-Fi or mobile data, you can opt in from **Settings (`Ctrl + ,`)** to start a temporary **Pinggy (SSH)** or **Cloudflare Tunnel** link. Note: strict university or corporate firewalls may block external tunnels; offline and local LAN modes always work without them.
+Works 100% offline. Nothing leaves your laptop unless you turn on a phone link.
+
+- **Same Wi-Fi (default):** Open the local link on a phone or tablet. No internet and no external servers.
+- **Different Wi-Fi or mobile data (optional):** Presenting on a laptop while watching from your phone on cellular? Turn on a temporary link from **Settings (`Ctrl + ,`)**. It is **off by default** and stops as soon as you close it.
 
 <details>
-<summary><b>Keyboard Shortcuts (15+ quick keys)</b></summary>
+<summary><b>Keyboard Shortcuts</b></summary>
 
 | Key | Action |
 |---|---|
 | `Enter` / `Space` | Start or Pause (`Space` works outside text boxes) |
-| `P` | Pause |
+| `P` | Pause (optional alias) |
 | `Any Key` | Resume when paused |
 | `N` / `R` | Next phase / Reset |
 | `=` / `-` | Add or subtract 30 seconds |
@@ -88,22 +89,37 @@ Built for session chairs, students, and professors who just need a reliable time
 </details>
 
 <details>
-<summary><b>Share With Speakers (Opt-in Remote Tunnel Details)</b></summary>
+<summary><b>Advanced: Remote Link Options (Different Wi-Fi / Mobile Data)</b></summary>
 
-1. **Same Wi-Fi (recommended, no internet):** Open the link shown next to `Q&A` (for example, `http://192.168.x.x:8765`). Speakers pick their talk and automatically switch to live view when you start.
-2. **Different Wi-Fi or mobile data (opt-in):** Open **Settings (`Ctrl + ,`)**, click **Pinggy (SSH)** (fast, 60-minute free link) or **Cloudflare Tunnel** (free, no fixed time limit), then click **Copy All Links** inside **Queue (`Q`)**.
+If speakers or your phone are on a different network than your laptop, open **Settings (`Ctrl + ,`)** and pick one of these optional tools:
+
+1. **Pinggy (SSH):** Fast setup, 60-minute free link.
+2. **Cloudflare Tunnel:** Free link with no fixed time limit.
 3. **Optional custom domain:** If you already own a domain on Cloudflare, you can paste your Tunnel Token and URL in **Settings** for a permanent link. Your token stays strictly on your PC (`timer_config.json`, gitignored).
 
-Speakers never need to install anything or create an account.
+Note: Strict university or corporate networks may block external links. Offline mode and same-Wi-Fi sharing always work without them. Speakers never need to install anything or create an account.
 
 </details>
 
 <details>
-<summary><b>Build the Windows `.exe` from source</b></summary>
+<summary><b>Verify Checksum (SHA256) or Run From Python Source</b></summary>
+
+**SHA256 (`TwoMinLeft_v0.2.exe`):**  
+`25081D4E89F0D08003A5EBDAEF3BC52465D105FD9629439CD32C24FFDFBEF8CF`
+
+Prefer not to run a prebuilt binary? Run directly from Python source (Python 3.10+, zero extra packages):
+
+```bash
+git clone https://github.com/Harry77j/TwoMinLeft.git
+cd TwoMinLeft
+python timer_app.py
+```
+
+Build the Windows `.exe` yourself:
 
 ```bash
 pip install pyinstaller
-python -m PyInstaller --onefile --windowed --clean --noconfirm --name "TwoMinLeft_v0.2" "timer_app.py"
+python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.2" "timer_app.py"
 ```
 
 </details>

@@ -1848,11 +1848,6 @@ class ConferenceTimerApp:
         )
         self.start_btn.pack(side="left", padx=(0, 5))
 
-        self.pause_btn = self._make_button(
-            left_group, "Pause (P)", self.toggle_pause_only, COLOR_BTN, COLOR_BTN_HOVER
-        )
-        self.pause_btn.pack(side="left", padx=(0, 5))
-
         self.next_btn = self._make_button(
             left_group, "Next (N)", self.next_phase, COLOR_BTN, COLOR_BTN_HOVER
         )
@@ -1913,7 +1908,7 @@ class ConferenceTimerApp:
 
         self.hint_label = tk.Label(
             self.bottom_bar,
-            text="Enter: Start/Pause  •  P: Pause  •  N: Next  •  All shortcuts: Settings (Ctrl+,)",
+            text="Enter: Start/Pause  •  N: Next  •  All shortcuts: Settings (Ctrl+,)",
             font=(UI_FONT, 10),
             fg=TEXT_SECONDARY,
             bg=BG_CARD,
@@ -2391,17 +2386,17 @@ class ConferenceTimerApp:
             return
         self.toggle_start_pause()
 
-    def _update_pause_button(self) -> None:
+    def _update_start_button(self) -> None:
         if self.phase in (Phase.TALK, Phase.QA, Phase.BUFFER):
             if self.paused:
-                self.pause_btn.configure(text="Resume (P)", bg=COLOR_ACCENT, fg=TEXT_PRIMARY, state="normal")
-                self.pause_btn._normal_bg = COLOR_ACCENT  # type: ignore[attr-defined]
+                self.start_btn.configure(text="Resume (Enter)", bg=COLOR_ACCENT, fg=TEXT_PRIMARY)
+                self.start_btn._normal_bg = COLOR_ACCENT  # type: ignore[attr-defined]
             else:
-                self.pause_btn.configure(text="Pause (P)", bg=COLOR_WARN, fg=BG_MAIN, state="normal")
-                self.pause_btn._normal_bg = COLOR_WARN  # type: ignore[attr-defined]
+                self.start_btn.configure(text="Pause (Enter)", bg=COLOR_WARN, fg=BG_MAIN)
+                self.start_btn._normal_bg = COLOR_WARN  # type: ignore[attr-defined]
         else:
-            self.pause_btn.configure(text="Pause (P)", bg=COLOR_BTN, fg="#666666", state="disabled")
-            self.pause_btn._normal_bg = COLOR_BTN  # type: ignore[attr-defined]
+            self.start_btn.configure(text="Start (Enter)", bg=COLOR_BTN_PRIMARY, fg=TEXT_PRIMARY)
+            self.start_btn._normal_bg = COLOR_BTN_PRIMARY  # type: ignore[attr-defined]
 
     def toggle_start_pause(self) -> None:
         self.root.focus_set()
@@ -2797,7 +2792,7 @@ class ConferenceTimerApp:
 
     def _refresh_display(self) -> None:
         self._refresh_title_banner()
-        self._update_pause_button()
+        self._update_start_button()
 
         if self.phase == Phase.READY:
             preview = self.talk_duration if self.talk_duration > 0 else self.qa_duration
@@ -2877,7 +2872,7 @@ class ConferenceTimerApp:
                     )
                 else:
                     self.summary_label.configure(
-                        text=f"Up Next ({self.queue_index + 2}/{len(self.queue)}): {next_name}  •  Press P to pause  •  N to skip buffer",
+                        text=f"Up Next ({self.queue_index + 2}/{len(self.queue)}): {next_name}  •  Press Enter to pause  •  N to skip buffer",
                         fg=TEXT_SECONDARY,
                     )
             ratio = max(0.0, min(1.0, 1.0 - elapsed / duration)) if duration > 0 else 0.0
@@ -2979,16 +2974,16 @@ class ConferenceTimerApp:
                 )
             elif self.phase == Phase.TALK and self.qa_duration > 0:
                 self.summary_label.configure(
-                    text=f"Next: Q&A ({format_time(self.qa_duration)}){session_eta}   •   Press P to pause   •   N to advance",
+                    text=f"Next: Q&A ({format_time(self.qa_duration)}){session_eta}   •   Press Enter to pause   •   N to advance",
                     fg=TEXT_MUTED,
                 )
             elif self.phase == Phase.QA:
                 self.summary_label.configure(
-                    text=f"Talk logged: {format_time(self.talk_elapsed_final)}{session_eta}   •   Press P to pause   •   N to finish",
+                    text=f"Talk logged: {format_time(self.talk_elapsed_final)}{session_eta}   •   Press Enter to pause   •   N to finish",
                     fg=TEXT_MUTED,
                 )
             else:
-                self.summary_label.configure(text=f"Press P to pause   •   N to finish{session_eta}", fg=TEXT_MUTED)
+                self.summary_label.configure(text=f"Press Enter to pause   •   N to finish{session_eta}", fg=TEXT_MUTED)
 
         ratio = max(0.0, min(1.0, 1.0 - elapsed / duration)) if duration > 0 else 0.0
         self._draw_progress_bar(ratio=ratio, color=bar_color, duration=duration, warning=warning)
