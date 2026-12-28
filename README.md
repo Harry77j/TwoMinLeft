@@ -12,7 +12,7 @@
 [![Platform](docs/badges/platform.svg)](#quick-start)
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 
-**[⬇️ Download .exe (no install)](https://github.com/Harry77j/TwoMinLeft/releases/latest)** • **[Live Preview](https://harry77j.github.io/TwoMinLeft/)** • **[Visual Guide](docs/guide.md)**
+**[▶ Open Web Timer (no install)](https://harry77j.github.io/TwoMinLeft/)** • **[⬇️ Windows .exe (optional)](#offline-desktop-app-optional-windows-exe)** • **[Visual Guide](docs/guide.md)**
 
 </div>
 
@@ -22,7 +22,19 @@
 
 ---
 
-## Quick Start (3 steps)
+## Quick Start (Zero Install)
+
+1. Open **[harry77j.github.io/TwoMinLeft](https://harry77j.github.io/TwoMinLeft/)**.
+2. Set custom **Talk** / **Q&A** minutes (or click a preset like `5+2`).
+3. Press **`Enter`** or **`Space`** to start.
+
+Works offline after the first load, and you can install it from your browser ("Add to Home Screen" / "Install app") as a PWA with zero security warnings.
+
+---
+
+## Offline Desktop App (Optional, Windows .exe)
+
+Need dual-screen **Stage Display (`D`)**, a **Speaker Queue CSV (`Q`)**, **Live Messages (`S`)**, or **offline phone QR mirroring**?
 
 1. Download **`TwoMinLeft_v0.1.0.exe`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest).
 2. Double-click to open (no install, no account, works completely offline).
@@ -60,7 +72,7 @@ Built for session chairs, students, and professors who just need a reliable time
 Works 100% offline. Nothing leaves your laptop unless you turn on a phone link.
 
 - **Same Wi-Fi (default):** Click **Local** in the bottom right to open an instant QR code and link for any phone or tablet on the same Wi-Fi. No internet and no external servers.
-- **Different Wi-Fi or mobile data (optional):** Presenting on a laptop while watching from your phone on cellular? Click **Online ▾** in the bottom right to create a temporary session link only while open (no account, no data stored). It turns green (**● Online**) while active, keeps your phone screen awake, and stops as soon as you click **Stop Online** or close the app.
+- **Different Wi-Fi or mobile data (optional, off by default):** Presenting on a laptop while watching from your phone on cellular? Click **Online ▾** in the bottom right to open a **temporary, session-only link** served directly from your laptop (no account, no cloud database, no data stored). It turns green (**● Online**) while active, keeps your phone screen awake, and is destroyed immediately when you click **Stop Online** or close the app.
 - **Clean presenter views:** Stage Display (`D`) and phone links hide operator keyboard hints (like `N to advance` or `Press Enter to pause`) so speakers only see the clock, status, and your messages.
 
 <details>
