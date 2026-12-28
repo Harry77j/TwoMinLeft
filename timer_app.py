@@ -1075,6 +1075,7 @@ class ConferenceTimerApp:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
         self.root.title(APP_TITLE)
+        self._apply_window_icon()
         self.root.configure(bg=BG_MAIN)
         self.root.minsize(920, 580)
         self._center_window(1220, 760)
@@ -1833,38 +1834,8 @@ class ConferenceTimerApp:
         self._attach_hover(self.mirror_cf_btn, BG_INPUT, "#334155")
         self.mirror_cf_btn.pack(side="left")
 
-        self.msg_flash_chk = tk.Checkbutton(
-            msg_row,
-            text="Flash",
-            variable=self.msg_flash_var,
-            font=(UI_FONT, 9),
-            fg=TEXT_MUTED,
-            bg=BG_CARD,
-            activebackground=BG_CARD,
-            activeforeground=TEXT_PRIMARY,
-            selectcolor=BG_INPUT,
-            bd=0,
-            highlightthickness=0,
-        )
-        self.msg_flash_chk.pack(side="left", padx=(4, 2))
-
-        self.msg_auto_chk = tk.Checkbutton(
-            msg_row,
-            text="15s",
-            variable=self.msg_auto_clear_var,
-            font=(UI_FONT, 9),
-            fg=TEXT_MUTED,
-            bg=BG_CARD,
-            activebackground=BG_CARD,
-            activeforeground=TEXT_PRIMARY,
-            selectcolor=BG_INPUT,
-            bd=0,
-            highlightthickness=0,
-        )
-        self.msg_auto_chk.pack(side="right", padx=(4, 0))
-
-        self.msg_flash_chk.pack_forget()
-        self.msg_flash_chk.pack(side="right", padx=(6, 4))
+        # Flash / 15s auto-clear live inside Settings → Queue & Speaker Messages
+        # to keep the bottom message row clean and prevent right-edge clipping.
 
         btn_row = tk.Frame(self.bottom_bar, bg=BG_CARD)
         btn_row.pack(fill="x", padx=12, pady=(2, 2))
@@ -1885,12 +1856,7 @@ class ConferenceTimerApp:
         self.next_btn = self._make_button(
             left_group, "Next (N)", self.next_phase, COLOR_BTN, COLOR_BTN_HOVER
         )
-        self.next_btn.pack(side="left", padx=(0, 5))
-
-        self.reset_btn = self._make_button(
-            left_group, "Reset (R)", self.reset, COLOR_BTN_DANGER, COLOR_BTN_DANGER_HOVER
-        )
-        self.reset_btn.pack(side="left", padx=(0, 10))
+        self.next_btn.pack(side="left", padx=(0, 8))
 
         self.minus_btn = self._make_button(
             left_group, "-30s (-)", lambda: self.adjust_current_duration(-30), BG_INPUT, "#334155"
@@ -1900,7 +1866,12 @@ class ConferenceTimerApp:
         self.plus_btn = self._make_button(
             left_group, "+30s (=)", lambda: self.adjust_current_duration(30), BG_INPUT, "#334155"
         )
-        self.plus_btn.pack(side="left")
+        self.plus_btn.pack(side="left", padx=(0, 14))
+
+        self.reset_btn = self._make_button(
+            left_group, "Reset (R)", self.reset, COLOR_BTN_DANGER, COLOR_BTN_DANGER_HOVER
+        )
+        self.reset_btn.pack(side="left")
 
         right_group = tk.Frame(btn_row, bg=BG_CARD)
         right_group.pack(side="right")
@@ -1942,12 +1913,23 @@ class ConferenceTimerApp:
 
         self.hint_label = tk.Label(
             self.bottom_bar,
-            text="Enter: Start/Pause • P: Pause • Any: Resume • N: Next • R: Reset • =/-: ±30s • D: Stage • S: Msg • M: Mute • T: Pin • H: Hide • Q: Queue • L: Log • F: Full",
+            text="Enter: Start/Pause  •  P: Pause  •  N: Next  •  All shortcuts: Settings (Ctrl+,)",
             font=(UI_FONT, 10),
             fg=TEXT_SECONDARY,
             bg=BG_CARD,
         )
         self.hint_label.pack(padx=10, pady=(2, 8))
+
+    def _apply_window_icon(self) -> None:
+        base_dirs = [Path(getattr(sys, "_MEIPASS", APP_DIR)), APP_DIR / "docs", APP_DIR]
+        for d in base_dirs:
+            ico = d / "twominleft.ico"
+            if ico.exists():
+                try:
+                    self.root.iconbitmap(str(ico))
+                    return
+                except tk.TclError:
+                    pass
 
     def _make_button(
         self,
@@ -3046,7 +3028,7 @@ class ConferenceTimerApp:
 
         if duration > 0 and 0 < warning < duration:
             warn_x = int(w * (warning / duration))
-            canvas.create_line(warn_x, 0, warn_x, h, fill=COLOR_WARN, width=2)
+            canvas.create_line(warn_x, 0, warn_x, h, fill=COLOR_WARN, width=4)
 
     def _draw_progress_bar(
         self,

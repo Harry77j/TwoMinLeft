@@ -29,7 +29,7 @@
 3. Press **`Enter`** or **`Space`** to start timing.
 
 > **Windows SmartScreen note:** Because this free open-source `.exe` is unsigned, Windows may show *"Windows protected your PC"* on first launch. Click **More info → Run anyway**.  
-> **SHA256 (`TwoMinLeft_v0.2.exe`):** `54D469670FC24281DDBC69D52A75345ACB36EE7FF4A988C4FD695B195F5CD307`  
+> **SHA256 (`TwoMinLeft_v0.2.exe`):** `B92435BDE91721DBBCC9D6A61C4D9F95382259190825CE8D951D487F624E1FDC`  
 > Prefer not to run a prebuilt binary? Run directly from Python source (Python 3.10+, zero extra packages):
 > ```bash
 > git clone https://github.com/Harry77j/TwoMinLeft.git
