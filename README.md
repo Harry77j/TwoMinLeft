@@ -30,11 +30,16 @@
 
 **Core keys:** `Enter` Start/Pause • `N` Next • `D` Second screen • `S` Message
 
-> First launch shows a blue Windows box? Click **More info → Run anyway** (one time, because this free open-source app is unsigned).
+<details>
+<summary>Seeing a Windows popup on first launch?</summary>
+
+Because this free open-source `.exe` is unsigned, Windows may show a one-time notice. Click **More info → Run anyway**.
 
 <p align="center">
-  <img src="docs/images/smartscreen-steps.png" alt="Windows SmartScreen one-time steps: click More info, then click Run anyway" width="680">
+  <img src="docs/images/smartscreen-steps.png" alt="Windows SmartScreen one-time steps: click More info, then click Run anyway" width="640">
 </p>
+
+</details>
 
 ---
 
