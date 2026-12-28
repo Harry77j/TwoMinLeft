@@ -145,7 +145,7 @@ Open **Settings** from the top menu bar (`Settings` or **`Ctrl + ,`**). It has t
   - **Named Tunnel (optional):** Paste a Cloudflare Tunnel Token and custom domain URL if you own a domain and want a permanent link across multiple days. Stored locally on your PC only.
   - **Queue & Speaker Messages:** Toggle auto-start after Buffer, message banner flash, and 15-second auto-clear.
 - **Guide:** Built-in quick reference and full keyboard shortcut list.
-- **About:** Current version (`v0.2`) and license details.
+- **About:** Current version (`v0.1.0`) and license details.
 
 ![TwoMinLeft Settings window](images/07-settings.png)
 

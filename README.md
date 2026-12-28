@@ -24,7 +24,7 @@
 
 ## Quick Start (3 steps)
 
-1. Download **`TwoMinLeft_v0.2.exe`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest).
+1. Download **`TwoMinLeft_v0.1.0.exe`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest).
 2. Double-click to open (no install, no account, works completely offline).
 3. Press **`Enter`** or **`Space`** to start timing.
 
@@ -110,8 +110,8 @@ Note: Strict university or corporate networks may block external links. Offline 
 <details>
 <summary><b>Verify Checksum (SHA256) or Run From Python Source</b></summary>
 
-**SHA256 (`TwoMinLeft_v0.2.exe`):**  
-`E54439EF6C047EEDFA7E659A997E72266E39894945BF6C9FC29296534683E887`
+**SHA256 (`TwoMinLeft_v0.1.0.exe`):**  
+`74E99823A63C5D78074B86A40A404D81237A37F4397B4B746501E0CECDC12F01`
 
 Prefer not to run a prebuilt binary? Run directly from Python source (Python 3.10+, zero extra packages):
 
@@ -125,7 +125,7 @@ Build the Windows `.exe` yourself:
 
 ```bash
 pip install pyinstaller
-python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.2" "timer_app.py"
+python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.1.0" "timer_app.py"
 ```
 
 </details>
