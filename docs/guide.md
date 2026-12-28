@@ -12,8 +12,8 @@ A simple visual guide for students, professors, and session chairs running a tal
 
 Set your **Talk**, **Talk Warn**, **Q&A**, and **Q&A Warn** minutes (or click a preset like `15+5` or `20+10`), then press **`Enter`** to start.
 
-- **Running (Play):** Clean white digits with a shrinking progress bar and `Started` / `Ends at` times.
-- **Paused (`P`):** Freezes the clock during **Talk**, **Q&A**, or **Buffer**. Press **any key** to resume.
+- **Running (Play):** Clean white digits with a shrinking progress bar and `Started` / `Ends at` times. The blue button becomes **Pause (`Enter`)**.
+- **Paused (`Enter` or `P`):** Freezes the clock during **Talk**, **Q&A**, or **Buffer**. The button becomes **Resume (`Enter`)**. Press **`Enter`** (or any key) to resume.
 - **Warning:** Digits, badge, and border turn **amber** at your warning time (and **red** during overtime).
 - **Next Phase (`N`):** Moves cleanly through `TALK` → `Q&A` → `BUFFER` → next speaker.
 - **Quick Adjust (`=` / `-`):** Add or subtract 30 seconds anytime while running.
@@ -21,7 +21,7 @@ Set your **Talk**, **Talk Warn**, **Q&A**, and **Q&A Warn** minutes (or click a 
 ### Running (Talk)
 ![TwoMinLeft running during a talk](images/01-talk-running.png)
 
-### Paused (`P` to pause, any key to resume)
+### Paused (`Enter` to pause, any key to resume)
 ![TwoMinLeft paused](images/02-paused.png)
 
 ### Warning (amber cue before time ends)
@@ -60,7 +60,7 @@ Press **`S`** to send a short, high-contrast note directly to the speaker withou
 
 Press **`D`** to open a clean speaker-only clock for a projector, confidence monitor, or shared screen.
 
-- No clutter or moderator buttons: just the phase badge, massive digits, message banner, and countdown bar.
+- No clutter, no moderator buttons, and no keyboard shortcut hints (`N to advance`, `Press Enter`, etc.): just the phase badge, massive digits, message banner, and countdown bar.
 - One-click size presets at the top right: **Corner**, **¼**, **Half**, and **Full**.
 - Digits automatically scale to stay as large and readable as possible at every size.
 - Press **`T`** to keep the window pinned on top of slides or Zoom.
@@ -92,13 +92,19 @@ TwoMinLeft can show the live timer on any speaker's laptop or phone browser with
 
 | Option | Best for | Setup | Time limit |
 | --- | --- | --- | --- |
-| **Same Wi-Fi** | Same room or campus network | Built in (already on) | None |
-| **Pinggy (SSH)** | Quick remote sharing | Uses built-in Windows `ssh.exe` | 60 min per link |
-| **Cloudflare Tunnel** | Full-day conferences | Free `cloudflared` helper | No fixed limit |
+| **Local (Same Wi-Fi)** | Same room or campus network | Built in (click **Local**) | None |
+| **Online: Cloudflare** | Full-day conferences | Free `cloudflared` helper | No fixed limit |
+| **Online: Pinggy** | Quick remote sharing | Uses built-in Windows `ssh.exe` | 60 min per link |
 
-1. **Same Wi-Fi:** Open the link shown next to `Q&A` (for example, `http://192.168.x.x:8765`). Speakers pick their talk from the lobby and automatically switch to live view when you start.
-2. **Different Wi-Fi or mobile data:** Open **Settings (`Ctrl + ,`) → Web Mirror** and pick **Pinggy (SSH)** or **Cloudflare Tunnel** below.
-3. **Share personal links:** Inside **Queue (`Q`)**, click **Copy All Links** to copy the lobby link and every speaker's personal link (`?speaker=1`, `?speaker=2`, ...) in one click.
+1. **Same Wi-Fi (`Local`):** Click **Local** in the bottom right of the main window to show a built-in offline QR code and URL. Speakers scan the QR code or open the link, pick their talk from the lobby, and switch to live view when you start.
+2. **Different Wi-Fi or mobile data (`Online ▾`):** Click **Online ▾** in the bottom right and choose **Public Link (No time limit) - Cloudflare** or **Quick Link (60 min) - Pinggy**. When active, the button turns green (**● Online**); click it again to show the QR code, copy/open the link, or click **Stop Online**.
+3. **Mobile friendly:** Phone views keep the screen awake (Screen Wake Lock), scale digits to fill both portrait and landscape screens, and automatically keep syncing even on strict mobile networks.
+4. **Share personal links:** Inside **Queue (`Q`)**, click **Copy All Links** to copy the lobby link and every speaker's personal link (`?speaker=1`, `?speaker=2`, ...) in one click.
+
+### Local QR Code (Same Wi-Fi, 100% offline)
+Built-in QR code generated completely on your PC (no external QR websites). *(The example IP in this screenshot is masked.)*
+
+![TwoMinLeft offline Local Wi-Fi QR code popup](images/09-local-qr.png)
 
 ### Option A: Pinggy (SSH)
 Instant free public link using built-in Windows `ssh.exe` (no install, no signup, 60-minute limit per link). Click **Pinggy (SSH)**, wait a moment for the blue URL to appear, then click **Copy Public URL**.

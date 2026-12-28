@@ -142,19 +142,35 @@
   body.mini .bottom { width: 100%; }
   body.mini .track { height: clamp(10px, 5vh, 22px); }
   @media (max-width: 520px), (max-height: 320px) {
-    body { padding: max(46px, calc(env(safe-area-inset-top) + 38px)) 12px max(16px, calc(env(safe-area-inset-bottom) + 12px)); }
+    body { padding: max(46px, calc(env(safe-area-inset-top) + 38px)) 6px max(16px, calc(env(safe-area-inset-bottom) + 12px)); }
     .toolbar button, .left-toolbar button { padding: 4px 8px; font-size: 11px; }
     #title { font-size: 16px; margin-bottom: 4px; }
     .meta, #summary { font-size: 11px; }
     #badges { flex-direction: row; min-height: auto; gap: 6px; margin-bottom: 2px; }
     #phase { font-size: clamp(12px, 3.4vw, 16px); padding: 3px 12px; }
     #status { font-size: clamp(10px, 2.8vw, 13px); padding: 2px 8px; }
-    #clock { flex: 1 1 auto; min-height: 0; margin: 4px 0; }
-    .bottom { width: 100%; flex: 0 0 auto; margin-top: 6px; }
-    .track { height: 16px; }
+    #clock { width: 100%; flex: 1 1 auto; min-height: 0; margin: 4px 0; display: flex; align-items: center; justify-content: center; }
+    .bottom { width: 100%; flex: 0 0 auto; margin-top: 6px; padding: 0 6px; }
+    .track { height: 18px; }
   }
   @media (hover: none) and (pointer: coarse) {
     #szCorner, #szQuarter, #szHalf, #pipBtn { display: none !important; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    body {
+      padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      justify-content: space-between;
+    }
+    .toolbar button, .left-toolbar button { padding: 3px 8px; font-size: 11px; }
+    #title { font-size: 14px; margin-bottom: 1px; }
+    #badges { flex-direction: row; min-height: auto; gap: 6px; margin-bottom: 0; }
+    #phase { font-size: 12px; padding: 2px 10px; }
+    #status { font-size: 11px; padding: 2px 8px; }
+    #msg { font-size: 13px; padding: 3px 10px; margin: 2px auto 0; }
+    #clock { width: 100%; flex: 1 1 auto; min-height: 0; margin: 0; display: flex; align-items: center; justify-content: center; }
+    .bottom { width: 100%; flex: 0 0 auto; margin-top: 2px; }
+    .meta, #summary { font-size: 10.5px; }
+    .track { height: 12px; margin: 3px 0; }
   }
   #connectOverlay {
     display: none; position: fixed; inset: 0; z-index: 60;
@@ -398,6 +414,7 @@ let clockOffsetMs = 0;
 let sseSource = null;
 let pollTimer = null;
 let usingSse = false;
+let lastEventAt = 0;
 const setSyncDot = (color, title) => {
   const dot = $('syncDot');
   if (!dot) return;
@@ -553,16 +570,27 @@ const applyState = (s, isFresh = false) => {
       $('warnTick').style.display = 'none';
     }
   }
-  $('summary').textContent = s.summary || '';
+  const cleanSummary = (s.summary || '')
+    .split('•')
+    .map(p => p.replace(/\s*\(Press\s+[^)]*\)/gi, '').trim())
+    .filter(p => p && !/^(press\b|[nrmp]\s+to\b|space\b|enter\b)/i.test(p))
+    .join('  •  ');
+  $('summary').textContent = cleanSummary;
   document.body.style.borderColor = borderColor;
 };
 const speakerQuery = () => (viewMode === 'speaker' && selectedSpeaker > 0) ? `?speaker=${selectedSpeaker}` : '';
+const statePollUrl = () => {
+  const q = speakerQuery();
+  const sep = q ? '&' : '?';
+  return apiUrl(`/api/state${q}${sep}_t=${Date.now()}`);
+};
 async function pollOnce() {
   try {
-    const r = await fetch(apiUrl(`/api/state${speakerQuery()}`), { cache: 'no-store' });
+    const r = await fetch(statePollUrl(), { cache: 'no-store' });
     if (r.ok) {
       applyState(await r.json(), true);
-      if (!usingSse) setSyncDot('#f59e0b', 'Connected (polling fallback)');
+      lastEventAt = Date.now();
+      if (!usingSse) setSyncDot('#f59e0b', 'Connected (live polling)');
     } else {
       setSyncDot('#ef4444', 'Disconnected — retrying...');
     }
@@ -573,9 +601,9 @@ async function pollOnce() {
 function startPollingFallback() {
   if (pollTimer) return;
   usingSse = false;
-  setSyncDot('#f59e0b', 'Polling fallback (2s)');
+  setSyncDot('#f59e0b', 'Connected (live polling)');
   pollOnce();
-  pollTimer = setInterval(pollOnce, 2000);
+  pollTimer = setInterval(pollOnce, 1500);
 }
 function stopPollingFallback() {
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
@@ -585,17 +613,18 @@ function connectStream() {
   if (!('EventSource' in window)) { startPollingFallback(); return; }
   try {
     sseSource = new EventSource(apiUrl(`/api/events${speakerQuery()}`));
-    sseSource.onopen = () => {
-      usingSse = true;
-      stopPollingFallback();
-      setSyncDot('#10b981', 'Live event stream connected');
-    };
     sseSource.onmessage = ev => {
       try {
+        const data = JSON.parse(ev.data);
+        if (data && data.type === 'keepalive') {
+          lastEventAt = Date.now();
+          return;
+        }
         usingSse = true;
+        lastEventAt = Date.now();
         stopPollingFallback();
         setSyncDot('#10b981', 'Live event stream connected');
-        applyState(JSON.parse(ev.data), true);
+        applyState(data, true);
       } catch (_) {}
     };
     sseSource.onerror = () => {
@@ -605,16 +634,36 @@ function connectStream() {
     startPollingFallback();
   }
 }
+setInterval(() => {
+  if (apiBase && Date.now() - lastEventAt > 3500) {
+    startPollingFallback();
+  }
+}, 1500);
 setInterval(() => { if (lastState && lastState.is_running) applyState(lastState, false); }, 100);
+let _wakeLock = null;
+async function ensureWakeLock() {
+  if (!('wakeLock' in navigator) || document.hidden) return;
+  if (_wakeLock && !_wakeLock.released) return;
+  try {
+    _wakeLock = await navigator.wakeLock.request('screen');
+    _wakeLock.addEventListener('release', () => { _wakeLock = null; });
+  } catch (_) {}
+}
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
-    pollOnce();
-    if (!usingSse || !sseSource || sseSource.readyState === 2) connectStream();
+    ensureWakeLock();
+    if (apiBase) {
+      pollOnce();
+      if (!usingSse || !sseSource || sseSource.readyState === 2) connectStream();
+    }
   }
 });
+document.addEventListener('click', ensureWakeLock, { passive: true });
+document.addEventListener('touchstart', ensureWakeLock, { passive: true });
+ensureWakeLock();
 if (apiBase) {
   sessionStorage.setItem('ct_api', apiBase);
-  pollOnce();
+  startPollingFallback();
   connectStream();
 } else {
   startStandaloneTimer();
@@ -800,7 +849,7 @@ const _fitCanvas = document.createElement('canvas');
 const _fitCtx = _fitCanvas.getContext('2d');
 const fitClock = (el, win) => {
   if (!el || !win || !_fitCtx) return;
-  const cw = el.clientWidth || win.innerWidth;
+  const cw = Math.max(el.clientWidth || 0, (win.innerWidth || 0) - 16);
   const ch = el.clientHeight || (win.innerHeight * 0.65);
   if (cw < 80 || ch < 36) return;
   const txt = (el.textContent || '00:00').trim();
@@ -808,8 +857,8 @@ const fitClock = (el, win) => {
   const cs = win.getComputedStyle(el);
   const fam = cs.fontFamily || 'Segoe UI, sans-serif';
   const weight = cs.fontWeight || '800';
-  const availW = cw * 0.96;
-  const availH = ch * 0.86;
+  const availW = cw * 0.98;
+  const availH = ch * 0.88;
   let lo = 16, hi = 720, best = 16;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;

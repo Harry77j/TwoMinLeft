@@ -99,6 +99,23 @@ def get_local_ip() -> str:
             sock.close()
 
 
+_MODERATOR_HINT_RE = re.compile(
+    r"^(?:press\b|[nrmp]\s+to\b|space\b|enter\b)",
+    re.IGNORECASE,
+)
+
+
+def _strip_moderator_hints(raw_summary: str) -> str:
+    """Remove operator-only keyboard shortcut hints from presenter-facing views."""
+    parts: list[str] = []
+    for p in raw_summary.split("•"):
+        text = re.sub(r"\s*\(Press\s+[^)]*\)", "", p, flags=re.IGNORECASE).strip()
+        if not text or _MODERATOR_HINT_RE.match(text):
+            continue
+        parts.append(text)
+    return "  •  ".join(parts)
+
+
 WEB_MIRROR_HTML = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -242,19 +259,35 @@ WEB_MIRROR_HTML = """<!DOCTYPE html>
   body.mini .bottom { width: 100%; }
   body.mini .track { height: clamp(10px, 5vh, 22px); }
   @media (max-width: 520px), (max-height: 320px) {
-    body { padding: max(46px, calc(env(safe-area-inset-top) + 38px)) 12px max(16px, calc(env(safe-area-inset-bottom) + 12px)); }
+    body { padding: max(46px, calc(env(safe-area-inset-top) + 38px)) 6px max(16px, calc(env(safe-area-inset-bottom) + 12px)); }
     .toolbar button, .left-toolbar button { padding: 4px 8px; font-size: 11px; }
     #title { font-size: 16px; margin-bottom: 4px; }
     .meta, #summary { font-size: 11px; }
     #badges { flex-direction: row; min-height: auto; gap: 6px; margin-bottom: 2px; }
     #phase { font-size: clamp(12px, 3.4vw, 16px); padding: 3px 12px; }
     #status { font-size: clamp(10px, 2.8vw, 13px); padding: 2px 8px; }
-    #clock { flex: 1 1 auto; min-height: 0; margin: 4px 0; }
-    .bottom { width: 100%; flex: 0 0 auto; margin-top: 6px; }
-    .track { height: 16px; }
+    #clock { width: 100%; flex: 1 1 auto; min-height: 0; margin: 4px 0; display: flex; align-items: center; justify-content: center; }
+    .bottom { width: 100%; flex: 0 0 auto; margin-top: 6px; padding: 0 6px; }
+    .track { height: 18px; }
   }
   @media (hover: none) and (pointer: coarse) {
     #szCorner, #szQuarter, #szHalf, #pipBtn { display: none !important; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    body {
+      padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      justify-content: space-between;
+    }
+    .toolbar button, .left-toolbar button { padding: 3px 8px; font-size: 11px; }
+    #title { font-size: 14px; margin-bottom: 1px; }
+    #badges { flex-direction: row; min-height: auto; gap: 6px; margin-bottom: 0; }
+    #phase { font-size: 12px; padding: 2px 10px; }
+    #status { font-size: 11px; padding: 2px 8px; }
+    #msg { font-size: 13px; padding: 3px 10px; margin: 2px auto 0; }
+    #clock { width: 100%; flex: 1 1 auto; min-height: 0; margin: 0; display: flex; align-items: center; justify-content: center; }
+    .bottom { width: 100%; flex: 0 0 auto; margin-top: 2px; }
+    .meta, #summary { font-size: 10.5px; }
+    .track { height: 12px; margin: 3px 0; }
   }
 </style>
 </head>
@@ -384,6 +417,7 @@ let clockOffsetMs = 0;
 let sseSource = null;
 let pollTimer = null;
 let usingSse = false;
+let lastEventAt = 0;
 const setSyncDot = (color, title) => {
   const dot = $('syncDot');
   if (!dot) return;
@@ -539,16 +573,27 @@ const applyState = (s, isFresh = false) => {
       $('warnTick').style.display = 'none';
     }
   }
-  $('summary').textContent = s.summary || '';
+  const cleanSummary = (s.summary || '')
+    .split('•')
+    .map(p => p.replace(/\\s*\\(Press\\s+[^)]*\\)/gi, '').trim())
+    .filter(p => p && !/^(press\\b|[nrmp]\\s+to\\b|space\\b|enter\\b)/i.test(p))
+    .join('  •  ');
+  $('summary').textContent = cleanSummary;
   document.body.style.borderColor = borderColor;
 };
 const speakerQuery = () => (viewMode === 'speaker' && selectedSpeaker > 0) ? `?speaker=${selectedSpeaker}` : '';
+const statePollUrl = () => {
+  const q = speakerQuery();
+  const sep = q ? '&' : '?';
+  return apiUrl(`/api/state${q}${sep}_t=${Date.now()}`);
+};
 async function pollOnce() {
   try {
-    const r = await fetch(apiUrl(`/api/state${speakerQuery()}`), { cache: 'no-store' });
+    const r = await fetch(statePollUrl(), { cache: 'no-store' });
     if (r.ok) {
       applyState(await r.json(), true);
-      if (!usingSse) setSyncDot('#f59e0b', 'Connected (polling fallback)');
+      lastEventAt = Date.now();
+      if (!usingSse) setSyncDot('#f59e0b', 'Connected (live polling)');
     } else {
       setSyncDot('#ef4444', 'Disconnected — retrying...');
     }
@@ -559,9 +604,9 @@ async function pollOnce() {
 function startPollingFallback() {
   if (pollTimer) return;
   usingSse = false;
-  setSyncDot('#f59e0b', 'Polling fallback (2s)');
+  setSyncDot('#f59e0b', 'Connected (live polling)');
   pollOnce();
-  pollTimer = setInterval(pollOnce, 2000);
+  pollTimer = setInterval(pollOnce, 1500);
 }
 function stopPollingFallback() {
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
@@ -571,17 +616,20 @@ function connectStream() {
   if (!('EventSource' in window)) { startPollingFallback(); return; }
   try {
     sseSource = new EventSource(apiUrl(`/api/events${speakerQuery()}`));
-    sseSource.onopen = () => {
-      usingSse = true;
-      stopPollingFallback();
-      setSyncDot('#10b981', 'Live event stream connected');
-    };
+    // Do NOT stop polling on onopen alone: proxies (Cloudflare/Pinggy) can return
+    // HTTP 200 headers while buffering/stalling SSE payloads. Only trust onmessage.
     sseSource.onmessage = ev => {
       try {
+        const data = JSON.parse(ev.data);
+        if (data && data.type === 'keepalive') {
+          lastEventAt = Date.now();
+          return;
+        }
         usingSse = true;
+        lastEventAt = Date.now();
         stopPollingFallback();
         setSyncDot('#10b981', 'Live event stream connected');
-        applyState(JSON.parse(ev.data), true);
+        applyState(data, true);
       } catch (_) {}
     };
     sseSource.onerror = () => {
@@ -591,14 +639,35 @@ function connectStream() {
     startPollingFallback();
   }
 }
+// Watchdog: if no SSE message or keepalive arrives for >3.5s, fall back to polling
+// automatically so remote tunnels NEVER freeze requiring a manual refresh.
+setInterval(() => {
+  if (Date.now() - lastEventAt > 3500) {
+    startPollingFallback();
+  }
+}, 1500);
 setInterval(() => { if (lastState && lastState.is_running) applyState(lastState, false); }, 100);
+// Keep phone/tablet screen awake automatically while viewing the timer.
+let _wakeLock = null;
+async function ensureWakeLock() {
+  if (!('wakeLock' in navigator) || document.hidden) return;
+  if (_wakeLock && !_wakeLock.released) return;
+  try {
+    _wakeLock = await navigator.wakeLock.request('screen');
+    _wakeLock.addEventListener('release', () => { _wakeLock = null; });
+  } catch (_) {}
+}
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
+    ensureWakeLock();
     pollOnce();
     if (!usingSse || !sseSource || sseSource.readyState === 2) connectStream();
   }
 });
-pollOnce();
+document.addEventListener('click', ensureWakeLock, { passive: true });
+document.addEventListener('touchstart', ensureWakeLock, { passive: true });
+ensureWakeLock();
+startPollingFallback();
 connectStream();
 $('speakersBtn').onclick = () => { lobbyOpen = !lobbyOpen; lastLobbySig = ''; $('lobby').classList.toggle('show', lobbyOpen); };
 $('stageViewBtn').onclick = selectStage;
@@ -628,7 +697,7 @@ const _fitCanvas = document.createElement('canvas');
 const _fitCtx = _fitCanvas.getContext('2d');
 const fitClock = (el, win) => {
   if (!el || !win || !_fitCtx) return;
-  const cw = el.clientWidth || win.innerWidth;
+  const cw = Math.max(el.clientWidth || 0, (win.innerWidth || 0) - 16);
   const ch = el.clientHeight || (win.innerHeight * 0.65);
   if (cw < 80 || ch < 36) return;
   const txt = (el.textContent || '00:00').trim();
@@ -636,8 +705,8 @@ const fitClock = (el, win) => {
   const cs = win.getComputedStyle(el);
   const fam = cs.fontFamily || 'Segoe UI, sans-serif';
   const weight = cs.fontWeight || '800';
-  const availW = cw * 0.96;
-  const availH = ch * 0.86;
+  const availW = cw * 0.98;
+  const availH = ch * 0.88;
   let lo = 16, hi = 720, best = 16;
   while (lo <= hi) {
     const mid = (lo + hi) >> 1;
@@ -1786,13 +1855,13 @@ class ConferenceTimerApp:
             qb.pack(side="left", padx=(0, 3))
             self._attach_hover(qb, BG_INPUT, "#334155")
 
-        # Compact phone-view share controls aligned flush right above Stage/Hide/Full.
-        # Full URLs remain visible inside Settings to keep the main bar minimal.
+        # Minimal 2-button phone-view controls flush right above Stage/Hide/Full.
+        # Local -> same Wi-Fi QR + Copy; Online -> dropdown when off, QR + Copy + Stop when on.
         self.mirror_link_bar = tk.Frame(msg_row, bg=BG_CARD)
-        self.mirror_copy_btn = tk.Button(
+        self.mirror_qr_btn = tk.Button(
             self.mirror_link_bar,
-            text="Copy Link",
-            command=self._copy_active_mirror_url,
+            text="Local",
+            command=lambda: self.open_qr_popup("local"),
             font=(UI_FONT, 8, "bold"),
             bg=BG_INPUT,
             fg=TEXT_SECONDARY,
@@ -1800,16 +1869,16 @@ class ConferenceTimerApp:
             activeforeground=TEXT_PRIMARY,
             relief="flat",
             bd=0,
-            padx=9,
+            padx=10,
             pady=2,
             cursor="hand2",
         )
-        self._attach_hover(self.mirror_copy_btn, BG_INPUT, "#334155")
-        self.mirror_copy_btn.pack(side="left", padx=(0, 5))
+        self._attach_hover(self.mirror_qr_btn, BG_INPUT, "#334155")
+        self.mirror_qr_btn.pack(side="left", padx=(0, 5))
         self.mirror_cf_btn = tk.Button(
             self.mirror_link_bar,
-            text="Share (CF)",
-            command=self.toggle_public_tunnel,
+            text="Online ▾",
+            command=self._on_online_btn_click,
             font=(UI_FONT, 8, "bold"),
             bg=BG_INPUT,
             fg=TEXT_SECONDARY,
@@ -1817,7 +1886,7 @@ class ConferenceTimerApp:
             activeforeground=TEXT_PRIMARY,
             relief="flat",
             bd=0,
-            padx=9,
+            padx=10,
             pady=2,
             cursor="hand2",
         )
@@ -2684,14 +2753,15 @@ class ConferenceTimerApp:
         pg_ready = bool(self._pg_url)
         pub_url = self._active_public_url()
         if hasattr(self, "mirror_cf_btn") and self.mirror_cf_btn.winfo_exists():
-            if cf_ready:
-                self.mirror_cf_btn.configure(text="CF: ON", bg="#064E3B", fg=COLOR_NORMAL)
-            elif pg_ready:
-                self.mirror_cf_btn.configure(text="PG: ON", bg="#064E3B", fg=COLOR_NORMAL)
+            if cf_ready or pg_ready:
+                self.mirror_cf_btn.configure(text="● Online", bg="#064E3B", fg=COLOR_NORMAL)
+                self.mirror_cf_btn._normal_bg = "#064E3B"  # type: ignore[attr-defined]
             elif cf_verifying or cf_running or pg_running:
                 self.mirror_cf_btn.configure(text="Starting...", bg=BG_INPUT, fg=COLOR_WARN)
+                self.mirror_cf_btn._normal_bg = BG_INPUT  # type: ignore[attr-defined]
             else:
-                self.mirror_cf_btn.configure(text="Share (CF)", bg=BG_INPUT, fg=TEXT_SECONDARY)
+                self.mirror_cf_btn.configure(text="Online ▾", bg=BG_INPUT, fg=TEXT_SECONDARY)
+                self.mirror_cf_btn._normal_bg = BG_INPUT  # type: ignore[attr-defined]
         if self._queue_cf_btn is not None and self._queue_cf_btn.winfo_exists():
             if cf_ready:
                 self._queue_cf_btn.configure(text="Stop CF", bg="#064E3B", fg=COLOR_NORMAL)
@@ -4625,12 +4695,8 @@ class ConferenceTimerApp:
         if self._stage_summary_label is not None:
             # Strip moderator-only key hints from the speaker stage view
             raw_sum = str(self.summary_label.cget("text"))
-            clean_parts = [
-                p.strip() for p in raw_sum.split("•")
-                if p.strip() and not p.strip().lower().startswith("press ")
-            ]
             self._stage_summary_label.configure(
-                text="  •  ".join(clean_parts),
+                text=_strip_moderator_hints(raw_sum),
                 fg=self.summary_label.cget("fg"),
             )
         # Mirror giant clock digits
@@ -5340,10 +5406,7 @@ class ConferenceTimerApp:
     # -----------------------------------------------------------------------
     def _update_web_state(self) -> None:
         raw_sum = str(self.summary_label.cget("text"))
-        clean_parts = [
-            p.strip() for p in raw_sum.split("•")
-            if p.strip() and not p.strip().lower().startswith("press ")
-        ]
+        clean_summary = _strip_moderator_hints(raw_sum)
         status_text = str(self.status_badge.cget("text")) if self.status_badge.winfo_ismapped() else ""
         # Build per-speaker wait estimates for /?speaker=<N> personal mirror links
         queue_payload: list[dict[str, object]] = []
@@ -5441,7 +5504,7 @@ class ConferenceTimerApp:
                 "time_color": self._timer_text_color,
                 "meta": str(self.elapsed_meta_label.cget("text")),
                 "end_time": str(self.end_time_label.cget("text")),
-                "summary": "  •  ".join(clean_parts),
+                "summary": clean_summary,
                 "ratio": self._web_last_ratio,
                 "bar_color": self._web_last_bar_color,
                 "warn_ratio": self._web_last_warn_ratio,
@@ -5496,7 +5559,8 @@ class ConferenceTimerApp:
                     self.send_response(200)
                     self._send_cors()
                     self.send_header("Content-Type", "application/json; charset=utf-8")
-                    self.send_header("Cache-Control", "no-store")
+                    self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, no-transform")
+                    self.send_header("Pragma", "no-cache")
                     self.send_header("Content-Length", str(len(body)))
                     self.end_headers()
                     self.wfile.write(body)
@@ -5504,7 +5568,8 @@ class ConferenceTimerApp:
                     self.send_response(200)
                     self._send_cors()
                     self.send_header("Content-Type", "text/event-stream; charset=utf-8")
-                    self.send_header("Cache-Control", "no-cache, no-store")
+                    self.send_header("Cache-Control", "no-cache, no-store, no-transform")
+                    self.send_header("Pragma", "no-cache")
                     self.send_header("Connection", "keep-alive")
                     self.send_header("X-Accel-Buffering", "no")
                     self.end_headers()
@@ -5516,7 +5581,7 @@ class ConferenceTimerApp:
                                     app_ref._web_clients[spk_num] = time.monotonic()
                             with app_ref._web_cond:
                                 if app_ref._web_event_seq == last_seq:
-                                    app_ref._web_cond.wait(timeout=15.0)
+                                    app_ref._web_cond.wait(timeout=2.5)
                                 cur_seq = app_ref._web_event_seq
                                 payload = dict(app_ref._web_state)
                             if app_ref._web_server is None:
@@ -5526,7 +5591,7 @@ class ConferenceTimerApp:
                                 payload["server_now"] = time.time() * 1000.0
                                 chunk = f"data: {json.dumps(payload, ensure_ascii=False)}\n\n".encode("utf-8")
                             else:
-                                chunk = b": keepalive\n\n"
+                                chunk = b'data: {"type":"keepalive"}\n\n'
                             self.wfile.write(chunk)
                             self.wfile.flush()
                     except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
@@ -5726,6 +5791,63 @@ class ConferenceTimerApp:
         else:
             self.toggle_cloudflare_tunnel()
 
+    def _on_online_btn_click(self) -> None:
+        if self._active_public_url():
+            self.open_qr_popup("online")
+        else:
+            self._show_online_menu()
+
+    def _show_online_menu(self) -> None:
+        """Popup menu for optional phone links across different Wi-Fi / mobile data."""
+        cf_running = self._cf_proc is not None and self._cf_proc.poll() is None
+        pg_running = self._pg_proc is not None and self._pg_proc.poll() is None
+        menu = tk.Menu(
+            self.root,
+            tearoff=0,
+            bg=BG_CARD,
+            fg=TEXT_PRIMARY,
+            activebackground=COLOR_BTN_PRIMARY,
+            activeforeground=TEXT_PRIMARY,
+            bd=1,
+            relief="solid",
+            font=(UI_FONT, 9),
+        )
+        if cf_running:
+            menu.add_command(
+                label="● Stop Public Link (No time limit)",
+                command=self.stop_cloudflare_tunnel,
+            )
+            menu.add_separator()
+            menu.add_command(label="Copy Link", command=self._copy_active_mirror_url)
+            menu.add_command(label="Show QR Code", command=self.open_qr_popup)
+        elif pg_running:
+            menu.add_command(
+                label="● Stop Quick Link (60 min)",
+                command=self.stop_pinggy_tunnel,
+            )
+            menu.add_separator()
+            menu.add_command(label="Copy Link", command=self._copy_active_mirror_url)
+            menu.add_command(label="Show QR Code", command=self.open_qr_popup)
+        else:
+            menu.add_command(
+                label="Public Link (No time limit) — Cloudflare",
+                command=self.start_cloudflare_tunnel,
+            )
+            menu.add_command(
+                label="Quick Link (60 min) — Pinggy",
+                command=self.start_pinggy_tunnel,
+            )
+        menu.add_separator()
+        menu.add_command(label="Link Settings...", command=self.open_settings_window)
+
+        btn = self.mirror_cf_btn
+        x = btn.winfo_rootx()
+        y = btn.winfo_rooty() - 4
+        try:
+            menu.tk_popup(x, y)
+        finally:
+            menu.grab_release()
+
     def toggle_cloudflare_tunnel(self) -> None:
         if self._cf_proc is not None and self._cf_proc.poll() is None:
             self.stop_cloudflare_tunnel()
@@ -5901,6 +6023,131 @@ class ConferenceTimerApp:
         if url:
             webbrowser.open(url)
 
+    def open_qr_popup(self, mode: str = "active") -> None:
+        """Display an offline, zero-dependency QR code for Local Wi-Fi or Online link."""
+        is_online = False
+        if mode == "local":
+            if self._web_server is None and not self.start_web_mirror():
+                return
+            url = f"http://{get_local_ip()}:{self._web_port}"
+        elif mode == "online":
+            url = self._active_public_url()
+            if not url:
+                self._show_online_menu()
+                return
+            is_online = True
+        else:
+            url = self._active_mirror_url()
+            if not url:
+                if not self.start_web_mirror():
+                    return
+                url = self._active_mirror_url()
+            is_online = bool(self._active_public_url())
+        if not url:
+            return
+        existing = getattr(self, "_qr_win", None)
+        if existing is not None and existing.winfo_exists():
+            try:
+                existing.destroy()
+            except Exception:
+                pass
+        win = tk.Toplevel(self.root)
+        self._qr_win = win
+        title_kind = "Online Phone Link" if is_online else "Local Wi-Fi Link"
+        win.title(f"{title_kind} — {APP_TITLE}")
+        win.configure(bg=BG_MAIN)
+        win.resizable(False, False)
+        win.transient(self.root)
+        win.bind("<Escape>", lambda _e: win.destroy())
+
+        wrap = tk.Frame(win, bg=BG_MAIN, padx=22, pady=18)
+        wrap.pack(fill="both", expand=True)
+
+        tk.Label(
+            wrap,
+            text=title_kind,
+            font=(UI_FONT, 13, "bold"),
+            fg=COLOR_NORMAL if is_online else TEXT_PRIMARY,
+            bg=BG_MAIN,
+        ).pack(pady=(0, 4))
+
+        mode_hint = (
+            "Scan from any Wi-Fi or mobile data"
+            if is_online
+            else "Scan on the same Wi-Fi (no internet required)"
+        )
+        tk.Label(
+            wrap,
+            text=mode_hint,
+            font=(UI_FONT, 9),
+            fg=TEXT_SECONDARY,
+            bg=BG_MAIN,
+        ).pack(pady=(0, 12))
+
+        try:
+            matrix = _make_qr_matrix(url)
+            sz = len(matrix)
+            quiet = 4
+            cell = max(5, min(9, 260 // (sz + quiet * 2)))
+            canvas_px = (sz + quiet * 2) * cell
+            cv = tk.Canvas(wrap, width=canvas_px, height=canvas_px, bg="#FFFFFF", highlightthickness=0, bd=0)
+            cv.pack(pady=(0, 12))
+            for r, row in enumerate(matrix):
+                for c, val in enumerate(row):
+                    if val:
+                        x0 = (c + quiet) * cell
+                        y0 = (r + quiet) * cell
+                        cv.create_rectangle(x0, y0, x0 + cell, y0 + cell, fill="#000000", outline="")
+        except Exception as exc:
+            tk.Label(
+                wrap,
+                text=f"Could not generate QR:\n{exc}",
+                font=(UI_FONT, 9),
+                fg=COLOR_URGENT,
+                bg=BG_MAIN,
+            ).pack(pady=16)
+
+        tk.Label(
+            wrap,
+            text=url,
+            font=(MONO_FONT, 9),
+            fg=COLOR_READY,
+            bg=BG_MAIN,
+            wraplength=320,
+        ).pack(pady=(0, 12))
+
+        btns = tk.Frame(wrap, bg=BG_MAIN)
+        btns.pack()
+
+        def _copy_this() -> None:
+            self.root.clipboard_clear()
+            self.root.clipboard_append(url)
+            copy_b.configure(text="Copied!", bg="#064E3B", fg=COLOR_NORMAL)
+            win.after(1400, lambda: copy_b.winfo_exists() and copy_b.configure(text="Copy Link", bg=COLOR_BTN_PRIMARY, fg=TEXT_PRIMARY))
+            self._show_notice(f"Copied: {url}", COLOR_READY)
+
+        copy_b = self._make_button(btns, "Copy Link", _copy_this, COLOR_BTN_PRIMARY, COLOR_BTN_PRIMARY_HOVER)
+        copy_b.pack(side="left", padx=(0, 6))
+        open_b = self._make_button(btns, "Open", lambda: webbrowser.open(url), BG_INPUT, "#334155")
+        open_b.pack(side="left", padx=(0, 6))
+        if is_online:
+            def _stop_online() -> None:
+                if self._pg_proc is not None and self._pg_proc.poll() is None:
+                    self.stop_pinggy_tunnel()
+                else:
+                    self.stop_cloudflare_tunnel()
+                win.destroy()
+
+            stop_b = self._make_button(btns, "Stop Online", _stop_online, COLOR_BTN_DANGER, COLOR_BTN_DANGER_HOVER)
+            stop_b.pack(side="left", padx=(0, 6))
+        close_b = self._make_button(btns, "Close", win.destroy, COLOR_BTN, COLOR_BTN_HOVER)
+        close_b.pack(side="left")
+
+        win.update_idletasks()
+        px = self.root.winfo_x() + (self.root.winfo_width() - win.winfo_width()) // 2
+        py = self.root.winfo_y() + (self.root.winfo_height() - win.winfo_height()) // 2
+        win.geometry(f"+{max(20, px)}+{max(20, py)}")
+
     def _copy_active_mirror_url(self) -> None:
         url = self._active_mirror_url()
         if not url:
@@ -5944,6 +6191,225 @@ class ConferenceTimerApp:
         self.close_stage_display()
         self._save_config()
         self.root.destroy()
+
+
+# Minimal ISO/IEC 18004 pure-stdlib QR encoder (Byte mode, ECC Level L, V1-V6).
+_QR_GF_EXP = [0] * 512
+_QR_GF_LOG = [0] * 256
+_qr_x = 1
+for _qr_i in range(255):
+    _QR_GF_EXP[_qr_i] = _qr_x
+    _QR_GF_LOG[_qr_x] = _qr_i
+    _qr_x <<= 1
+    if _qr_x & 0x100:
+        _qr_x ^= 0x11D
+for _qr_i in range(255, 512):
+    _QR_GF_EXP[_qr_i] = _QR_GF_EXP[_qr_i - 255]
+
+_QR_VERSIONS_L = {
+    1: (19, 7, 1, []),
+    2: (34, 10, 1, [6, 18]),
+    3: (55, 15, 1, [6, 22]),
+    4: (80, 20, 1, [6, 26]),
+    5: (108, 26, 1, [6, 30]),
+    6: (136, 18, 2, [6, 34]),
+}
+
+
+def _qr_gf_mul(a: int, b: int) -> int:
+    return 0 if (a == 0 or b == 0) else _QR_GF_EXP[_QR_GF_LOG[a] + _QR_GF_LOG[b]]
+
+
+def _qr_rs_remainder(data: list[int], ec_len: int) -> list[int]:
+    gen = [1]
+    for i in range(ec_len):
+        nxt = [0] * (len(gen) + 1)
+        r = _QR_GF_EXP[i]
+        for j, c in enumerate(gen):
+            nxt[j] ^= c
+            nxt[j + 1] ^= _qr_gf_mul(c, r)
+        gen = nxt
+    rem = list(data) + [0] * ec_len
+    for i in range(len(data)):
+        coef = rem[i]
+        if coef != 0:
+            for j in range(1, len(gen)):
+                rem[i + j] ^= _qr_gf_mul(gen[j], coef)
+    return rem[len(data):]
+
+
+def _qr_bch_format(data5: int) -> int:
+    d = data5 << 10
+    for i in range(14, 9, -1):
+        if d & (1 << i):
+            d ^= 0x537 << (i - 10)
+    return ((data5 << 10) | d) ^ 0x5412
+
+
+def _make_qr_matrix(text: str) -> list[list[int]]:
+    raw = text.encode("utf-8")
+    ver = next((v for v in range(1, 7) if len(raw) + 2 <= _QR_VERSIONS_L[v][0]), None)
+    if ver is None:
+        raise ValueError(f"URL too long for offline QR ({len(raw)} bytes, max 134)")
+    total_data_cw, ec_per_block, num_blocks, align = _QR_VERSIONS_L[ver]
+    bits: list[int] = []
+
+    def push(val: int, n: int) -> None:
+        for i in range(n - 1, -1, -1):
+            bits.append((val >> i) & 1)
+
+    push(0b0100, 4)
+    push(len(raw), 8)
+    for b in raw:
+        push(b, 8)
+    push(0, min(4, total_data_cw * 8 - len(bits)))
+    while len(bits) % 8 != 0:
+        bits.append(0)
+    data_cw = []
+    for i in range(0, len(bits), 8):
+        byte = 0
+        for b in bits[i:i + 8]:
+            byte = (byte << 1) | b
+        data_cw.append(byte)
+    pi = 0
+    while len(data_cw) < total_data_cw:
+        data_cw.append((0xEC, 0x11)[pi % 2])
+        pi += 1
+
+    blk_len = total_data_cw // num_blocks
+    data_blocks = [data_cw[i * blk_len:(i + 1) * blk_len] for i in range(num_blocks)]
+    ec_blocks = [_qr_rs_remainder(b, ec_per_block) for b in data_blocks]
+    codewords: list[int] = []
+    for i in range(blk_len):
+        for b in data_blocks:
+            codewords.append(b[i])
+    for i in range(ec_per_block):
+        for b in ec_blocks:
+            codewords.append(b[i])
+
+    size = 17 + 4 * ver
+    grid = [[-1] * size for _ in range(size)]
+    func = [[False] * size for _ in range(size)]
+
+    def set_fn(r: int, c: int, val: int) -> None:
+        grid[r][c] = val
+        func[r][c] = True
+
+    for fr, fc in ((0, 0), (0, size - 7), (size - 7, 0)):
+        for dr in range(-1, 8):
+            for dc in range(-1, 8):
+                r, c = fr + dr, fc + dc
+                if 0 <= r < size and 0 <= c < size:
+                    on = (0 <= dr <= 6 and 0 <= dc <= 6) and (
+                        dr in (0, 6) or dc in (0, 6) or (2 <= dr <= 4 and 2 <= dc <= 4)
+                    )
+                    set_fn(r, c, 1 if on else 0)
+
+    for ar in align:
+        for ac in align:
+            if not func[ar][ac]:
+                for dr in range(-2, 3):
+                    for dc in range(-2, 3):
+                        set_fn(ar + dr, ac + dc, 1 if max(abs(dr), abs(dc)) != 1 else 0)
+
+    for i in range(8, size - 8):
+        if not func[6][i]:
+            set_fn(6, i, 1 if i % 2 == 0 else 0)
+        if not func[i][6]:
+            set_fn(i, 6, 1 if i % 2 == 0 else 0)
+
+    set_fn(4 * ver + 9, 8, 1)
+    for i in range(9):
+        if i != 6:
+            func[8][i] = True
+            func[i][8] = True
+    for i in range(size - 8, size):
+        func[8][i] = True
+        func[i][8] = True
+
+    bit_stream = [(cw >> i) & 1 for cw in codewords for i in range(7, -1, -1)]
+    bi = 0
+    upward = True
+    col = size - 1
+    while col > 0:
+        if col == 6:
+            col -= 1
+        rows = range(size - 1, -1, -1) if upward else range(size)
+        for r in rows:
+            for dc in (0, -1):
+                c = col + dc
+                if not func[r][c]:
+                    grid[r][c] = bit_stream[bi] if bi < len(bit_stream) else 0
+                    bi += 1
+        upward = not upward
+        col -= 2
+
+    def masked(mask_id: int) -> list[list[int]]:
+        m = [row[:] for row in grid]
+        for r in range(size):
+            for c in range(size):
+                if func[r][c]:
+                    continue
+                if mask_id == 0:
+                    inv = (r + c) % 2 == 0
+                elif mask_id == 1:
+                    inv = r % 2 == 0
+                elif mask_id == 2:
+                    inv = c % 3 == 0
+                elif mask_id == 3:
+                    inv = (r + c) % 3 == 0
+                elif mask_id == 4:
+                    inv = ((r // 2) + (c // 3)) % 2 == 0
+                elif mask_id == 5:
+                    inv = ((r * c) % 2 + (r * c) % 3) == 0
+                elif mask_id == 6:
+                    inv = (((r * c) % 2 + (r * c) % 3) % 2) == 0
+                else:
+                    inv = (((r + c) % 2 + (r * c) % 3) % 2) == 0
+                if inv:
+                    m[r][c] ^= 1
+        fmt = _qr_bch_format((0b01 << 3) | mask_id)
+        for i in range(6):
+            bit = (fmt >> i) & 1
+            m[8][size - 1 - i] = bit
+            m[i][8] = bit
+        m[7][8] = (fmt >> 6) & 1
+        m[8][8] = (fmt >> 7) & 1
+        m[8][7] = (fmt >> 8) & 1
+        for i in range(6):
+            m[8][5 - i] = (fmt >> (9 + i)) & 1
+        for i in range(7):
+            m[size - 1 - i][8] = (fmt >> (14 - i)) & 1
+        m[8][size - 8] = (fmt >> 7) & 1
+        m[8][size - 7] = (fmt >> 6) & 1
+        return m
+
+    def penalty(m: list[list[int]]) -> int:
+        score = 0
+        for r in range(size):
+            run = 1
+            for c in range(1, size):
+                if m[r][c] == m[r][c - 1]:
+                    run += 1
+                    score += 3 if run == 5 else (1 if run > 5 else 0)
+                else:
+                    run = 1
+        for c in range(size):
+            run = 1
+            for r in range(1, size):
+                if m[r][c] == m[r - 1][c]:
+                    run += 1
+                    score += 3 if run == 5 else (1 if run > 5 else 0)
+                else:
+                    run = 1
+        for r in range(size - 1):
+            for c in range(size - 1):
+                if m[r][c] == m[r][c + 1] == m[r + 1][c] == m[r + 1][c + 1]:
+                    score += 3
+        pct = sum(sum(row) for row in m) * 100 / (size * size)
+        return score + int(abs(pct - 50) // 5) * 10
+
+    return min((masked(i) for i in range(8)), key=penalty)
 
 
 def main() -> None:

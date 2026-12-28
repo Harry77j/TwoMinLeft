@@ -59,8 +59,9 @@ Built for session chairs, students, and professors who just need a reliable time
 
 Works 100% offline. Nothing leaves your laptop unless you turn on a phone link.
 
-- **Same Wi-Fi (default):** Open the local link on a phone or tablet. No internet and no external servers.
-- **Different Wi-Fi or mobile data (optional):** Presenting on a laptop while watching from your phone on cellular? Turn on a temporary link from **Settings (`Ctrl + ,`)**. It is **off by default** and stops as soon as you close it.
+- **Same Wi-Fi (default):** Click **Local** in the bottom right to open an instant QR code and link for any phone or tablet on the same Wi-Fi. No internet and no external servers.
+- **Different Wi-Fi or mobile data (optional):** Presenting on a laptop while watching from your phone on cellular? Click **Online ▾** in the bottom right and pick a temporary link. It turns green (**● Online**) while active, keeps your phone screen awake, and stops as soon as you click **Stop Online** or close the app.
+- **Clean presenter views:** Stage Display (`D`) and phone links hide operator keyboard hints (like `N to advance` or `Press Enter to pause`) so speakers only see the clock, status, and your messages.
 
 <details>
 <summary><b>Keyboard Shortcuts</b></summary>
@@ -96,10 +97,10 @@ Works 100% offline. Nothing leaves your laptop unless you turn on a phone link.
 <details>
 <summary><b>Advanced: Remote Link Options (Different Wi-Fi / Mobile Data)</b></summary>
 
-If speakers or your phone are on a different network than your laptop, open **Settings (`Ctrl + ,`)** and pick one of these optional tools:
+If speakers or your phone are on a different network than your laptop, click **Online ▾** in the bottom right (or open **Settings (`Ctrl + ,`)**) and pick one of these optional tools:
 
-1. **Pinggy (SSH):** Fast setup, 60-minute free link.
-2. **Cloudflare Tunnel:** Free link with no fixed time limit.
+1. **Public Link (No time limit) - Cloudflare:** Free link with no fixed time limit.
+2. **Quick Link (60 min) - Pinggy:** Fast setup, 60-minute free link.
 3. **Optional custom domain:** If you already own a domain on Cloudflare, you can paste your Tunnel Token and URL in **Settings** for a permanent link. Your token stays strictly on your PC (`timer_config.json`, gitignored).
 
 Note: Strict university or corporate networks may block external links. Offline mode and same-Wi-Fi sharing always work without them. Speakers never need to install anything or create an account.
@@ -110,7 +111,7 @@ Note: Strict university or corporate networks may block external links. Offline 
 <summary><b>Verify Checksum (SHA256) or Run From Python Source</b></summary>
 
 **SHA256 (`TwoMinLeft_v0.2.exe`):**  
-`FA9BA5F63825ED3F26947DC24828FC2C852660760B9252954C0B29B2B211AF6E`
+`E54439EF6C047EEDFA7E659A997E72266E39894945BF6C9FC29296534683E887`
 
 Prefer not to run a prebuilt binary? Run directly from Python source (Python 3.10+, zero extra packages):
 
