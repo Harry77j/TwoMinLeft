@@ -60,7 +60,7 @@ Built for session chairs, students, and professors who just need a reliable time
 Works 100% offline. Nothing leaves your laptop unless you turn on a phone link.
 
 - **Same Wi-Fi (default):** Click **Local** in the bottom right to open an instant QR code and link for any phone or tablet on the same Wi-Fi. No internet and no external servers.
-- **Different Wi-Fi or mobile data (optional):** Presenting on a laptop while watching from your phone on cellular? Click **Online ▾** in the bottom right and pick a temporary link. It turns green (**● Online**) while active, keeps your phone screen awake, and stops as soon as you click **Stop Online** or close the app.
+- **Different Wi-Fi or mobile data (optional):** Presenting on a laptop while watching from your phone on cellular? Click **Online ▾** in the bottom right to create a temporary session link only while open (no account, no data stored). It turns green (**● Online**) while active, keeps your phone screen awake, and stops as soon as you click **Stop Online** or close the app.
 - **Clean presenter views:** Stage Display (`D`) and phone links hide operator keyboard hints (like `N to advance` or `Press Enter to pause`) so speakers only see the clock, status, and your messages.
 
 <details>
