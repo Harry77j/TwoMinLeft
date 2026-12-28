@@ -1786,22 +1786,12 @@ class ConferenceTimerApp:
             qb.pack(side="left", padx=(0, 3))
             self._attach_hover(qb, BG_INPUT, "#334155")
 
-        # Persistent clickable Web Mirror / Cloudflare hyperlink right next to Q&A
+        # Compact phone-view share controls aligned flush right above Stage/Hide/Full.
+        # Full URLs remain visible inside Settings to keep the main bar minimal.
         self.mirror_link_bar = tk.Frame(msg_row, bg=BG_CARD)
-        tk.Frame(self.mirror_link_bar, bg=BORDER, width=1, height=16).pack(side="left", padx=(8, 8))
-        self.mirror_link_lbl = tk.Label(
-            self.mirror_link_bar,
-            text="",
-            font=(MONO_FONT, 8, "underline"),
-            fg=COLOR_READY,
-            bg=BG_CARD,
-            cursor="hand2",
-        )
-        self.mirror_link_lbl.pack(side="left", padx=(0, 5))
-        self.mirror_link_lbl.bind("<Button-1>", lambda _e: self._open_active_mirror_url())
         self.mirror_copy_btn = tk.Button(
             self.mirror_link_bar,
-            text="Copy",
+            text="Copy Link",
             command=self._copy_active_mirror_url,
             font=(UI_FONT, 8, "bold"),
             bg=BG_INPUT,
@@ -1810,15 +1800,15 @@ class ConferenceTimerApp:
             activeforeground=TEXT_PRIMARY,
             relief="flat",
             bd=0,
-            padx=7,
-            pady=1,
+            padx=9,
+            pady=2,
             cursor="hand2",
         )
         self._attach_hover(self.mirror_copy_btn, BG_INPUT, "#334155")
         self.mirror_copy_btn.pack(side="left", padx=(0, 5))
         self.mirror_cf_btn = tk.Button(
             self.mirror_link_bar,
-            text="Public (CF)",
+            text="Share (CF)",
             command=self.toggle_public_tunnel,
             font=(UI_FONT, 8, "bold"),
             bg=BG_INPUT,
@@ -1827,8 +1817,8 @@ class ConferenceTimerApp:
             activeforeground=TEXT_PRIMARY,
             relief="flat",
             bd=0,
-            padx=7,
-            pady=1,
+            padx=9,
+            pady=2,
             cursor="hand2",
         )
         self._attach_hover(self.mirror_cf_btn, BG_INPUT, "#334155")
@@ -2671,10 +2661,8 @@ class ConferenceTimerApp:
         active_url = self._active_mirror_url()
         if hasattr(self, "mirror_link_bar"):
             if active_url:
-                short_url = active_url if len(active_url) <= 62 else (active_url[:59] + "...")
-                self.mirror_link_lbl.configure(text=short_url)
                 if not self.mirror_link_bar.winfo_ismapped():
-                    self.mirror_link_bar.pack(side="left", padx=(4, 0))
+                    self.mirror_link_bar.pack(side="right", padx=(8, 0))
             else:
                 if self.mirror_link_bar.winfo_ismapped():
                     self.mirror_link_bar.pack_forget()
@@ -2701,9 +2689,9 @@ class ConferenceTimerApp:
             elif pg_ready:
                 self.mirror_cf_btn.configure(text="PG: ON", bg="#064E3B", fg=COLOR_NORMAL)
             elif cf_verifying or cf_running or pg_running:
-                self.mirror_cf_btn.configure(text="Tunnel...", bg=BG_INPUT, fg=COLOR_WARN)
+                self.mirror_cf_btn.configure(text="Starting...", bg=BG_INPUT, fg=COLOR_WARN)
             else:
-                self.mirror_cf_btn.configure(text="Public (CF)", bg=BG_INPUT, fg=TEXT_SECONDARY)
+                self.mirror_cf_btn.configure(text="Share (CF)", bg=BG_INPUT, fg=TEXT_SECONDARY)
         if self._queue_cf_btn is not None and self._queue_cf_btn.winfo_exists():
             if cf_ready:
                 self._queue_cf_btn.configure(text="Stop CF", bg="#064E3B", fg=COLOR_NORMAL)
@@ -5921,7 +5909,7 @@ class ConferenceTimerApp:
         self.root.clipboard_append(url)
         if hasattr(self, "mirror_copy_btn"):
             self.mirror_copy_btn.configure(text="Copied!", fg=COLOR_NORMAL)
-            self.root.after(1500, lambda: self.mirror_copy_btn.configure(text="Copy", fg=TEXT_SECONDARY))
+            self.root.after(1500, lambda: self.mirror_copy_btn.configure(text="Copy Link", fg=TEXT_SECONDARY))
         self._show_notice(f"Copied: {url}", COLOR_READY)
 
     def copy_mirror_url(self) -> None:

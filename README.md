@@ -110,7 +110,7 @@ Note: Strict university or corporate networks may block external links. Offline 
 <summary><b>Verify Checksum (SHA256) or Run From Python Source</b></summary>
 
 **SHA256 (`TwoMinLeft_v0.2.exe`):**  
-`25081D4E89F0D08003A5EBDAEF3BC52465D105FD9629439CD32C24FFDFBEF8CF`
+`FA9BA5F63825ED3F26947DC24828FC2C852660760B9252954C0B29B2B211AF6E`
 
 Prefer not to run a prebuilt binary? Run directly from Python source (Python 3.10+, zero extra packages):
 
