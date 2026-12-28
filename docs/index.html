@@ -181,6 +181,35 @@
   .conn-btn:hover { background: #1d4ed8; }
   .conn-tip { font-size: 11.5px; color: #94a3b8; margin-top: 14px; line-height: 1.45; }
   #connBtn { display: none; }
+  .conn-btn-ghost {
+    width: 100%; margin-top: 8px; background: #1a1a1a; color: #cbd5e1; border: 1px solid #303030;
+    border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .conn-btn-ghost:hover { background: #27272a; color: #fff; }
+  #localControls {
+    display: none; flex-direction: column; align-items: center; gap: 8px;
+    margin-top: 10px; width: 100%;
+  }
+  body.local-mode #localControls { display: flex; }
+  body.local-mode #syncDot { display: none !important; }
+  body.local-mode #connBtn { display: inline-block; }
+  .lc-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  }
+  .lc-btn {
+    background: #1a1a1a; color: #e5e7eb; border: 1px solid #303030; border-radius: 7px;
+    padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    transition: background .12s, border-color .12s;
+  }
+  .lc-btn:hover { background: #27272a; border-color: #475569; }
+  .lc-btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+  .lc-btn.primary:hover { background: #1d4ed8; }
+  .lc-btn.warn { background: #f59e0b; border-color: #f59e0b; color: #000; }
+  .lc-btn.indigo { background: #6366f1; border-color: #6366f1; color: #fff; }
+  .lc-btn.danger { background: #991b1b; border-color: #991b1b; color: #fff; }
+  .lc-btn.preset { padding: 4px 9px; font-size: 11.5px; color: #94a3b8; background: #111; }
+  .lc-btn.preset.active { color: #38bdf8; border-color: #38bdf8; background: #0c192c; }
+  body.size-corner #localControls, body.mini #localControls { display: none !important; }
 </style>
 </head>
 <body>
@@ -205,6 +234,7 @@
     <label class="conn-label" for="connSpk">Speaker # (optional)</label>
     <input id="connSpk" class="conn-input" type="number" min="1" placeholder="Leave blank for Lobby / Stage View">
     <button id="connGo" class="conn-btn">Connect</button>
+    <button id="connLocalBtn" class="conn-btn-ghost">Use Standalone Timer (No Setup)</button>
     <div class="conn-tip">Tip: On HTTPS GitHub Pages, browsers block plain <code>http://</code> LAN IPs. Use the HTTPS tunnel link (<b>Pinggy SSH</b> or <b>Cloudflare Tunnel</b>) from TwoMinLeft v0.2.</div>
   </div>
 </div>
@@ -233,6 +263,22 @@
   <div class="meta"><span id="meta"></span><span id="end"></span></div>
   <div class="track"><div id="bar"></div><div id="halfTick"></div><div id="warnTick"></div></div>
   <div id="summary"></div>
+  <div id="localControls">
+    <div class="lc-row">
+      <button id="lcStart" class="lc-btn primary">Start (Enter)</button>
+      <button id="lcNext" class="lc-btn">Next (N)</button>
+      <button id="lcMinus" class="lc-btn">-30s</button>
+      <button id="lcPlus" class="lc-btn">+30s</button>
+      <button id="lcReset" class="lc-btn danger">Reset (R)</button>
+    </div>
+    <div class="lc-row">
+      <button class="lc-btn preset" data-talk="3" data-qa="1">3+1</button>
+      <button class="lc-btn preset active" data-talk="5" data-qa="2">5+2</button>
+      <button class="lc-btn preset" data-talk="10" data-qa="5">10+5</button>
+      <button class="lc-btn preset" data-talk="15" data-qa="5">15+5</button>
+      <button class="lc-btn preset" data-talk="20" data-qa="10">20+10</button>
+    </div>
+  </div>
 </div>
 <script>
 const $ = id => document.getElementById(id);
@@ -571,7 +617,160 @@ if (apiBase) {
   pollOnce();
   connectStream();
 } else {
-  openConnect();
+  startStandaloneTimer();
+}
+
+function startStandaloneTimer() {
+  document.body.classList.add('local-mode');
+  if ($('connBtn')) {
+    $('connBtn').style.display = 'inline-block';
+    $('connBtn').textContent = 'Live Link';
+    $('connBtn').title = 'Connect to a moderator timer link';
+  }
+  if ($('connLocalBtn')) {
+    $('connLocalBtn').onclick = () => $('connectOverlay').classList.remove('show');
+  }
+  let talkDur = 300, qaDur = 120;
+  let phase = 'READY'; // READY | TALK | QA | DONE
+  let paused = false;
+  let phaseStart = 0, pausedAt = 0, pausedTotal = 0;
+  let tickTimer = null;
+
+  const curDur = () => (phase === 'QA' ? qaDur : talkDur);
+  const curWarn = () => {
+    const d = curDur();
+    return d >= 120 ? Math.min(120, Math.round(d * 0.25)) : Math.round(d * 0.25);
+  };
+  const elapsedSec = () => {
+    if (phase === 'READY' || phase === 'DONE') return 0;
+    const now = paused ? pausedAt : Date.now();
+    return Math.max(0, (now - phaseStart - pausedTotal) / 1000);
+  };
+  const renderLocal = () => {
+    const d = curDur(), w = curWarn(), el = elapsedSec();
+    const rem = (phase === 'READY') ? talkDur : (phase === 'DONE' ? 0 : (d - el));
+    const btn = $('lcStart');
+    let phaseText = phase, phaseBg = '#38bdf8', phaseFg = '#000';
+    let clockCol = '#fff', barCol = '#38bdf8', borderCol = '#000';
+    let statusText = '', statusBg = '#f59e0b', statusFg = '#000';
+    let ratio = 1;
+
+    if (phase === 'READY') {
+      phaseText = 'READY'; phaseBg = '#38bdf8'; barCol = '#38bdf8'; ratio = 1;
+      btn.textContent = 'Start (Enter)'; btn.className = 'lc-btn primary';
+      $('summary').textContent = 'Browser timer ready • Works offline • Press Enter to begin';
+      $('end').textContent = '';
+    } else if (phase === 'DONE') {
+      phaseText = 'DONE'; phaseBg = '#a855f7'; phaseFg = '#fff'; barCol = '#a855f7'; ratio = 0;
+      btn.textContent = 'Start (Enter)'; btn.className = 'lc-btn primary';
+      $('summary').textContent = 'Session completed • Press Enter or Reset to run again';
+      $('end').textContent = '';
+    } else {
+      phaseText = (phase === 'QA') ? 'Q&A' : 'TALK';
+      ratio = d > 0 ? Math.max(0, Math.min(1, rem / d)) : 0;
+      if (rem < 0) {
+        phaseBg = '#ef4444'; phaseFg = '#fff'; clockCol = '#ef4444'; barCol = '#ef4444'; borderCol = '#ef4444';
+        statusText = 'OVERTIME'; statusBg = '#ef4444'; statusFg = '#fff';
+      } else if (w > 0 && rem <= w) {
+        phaseBg = '#f59e0b'; phaseFg = '#000'; clockCol = '#f59e0b'; barCol = '#f59e0b'; borderCol = '#f59e0b';
+        statusText = 'WARNING'; statusBg = '#f59e0b'; statusFg = '#000';
+      } else {
+        phaseBg = '#10b981'; phaseFg = '#000'; clockCol = '#fff'; barCol = '#10b981'; borderCol = '#000';
+      }
+      if (paused) {
+        statusText = 'PAUSED'; statusBg = '#6366f1'; statusFg = '#fff'; borderCol = '#6366f1';
+        btn.textContent = 'Resume (Enter)'; btn.className = 'lc-btn indigo';
+        $('summary').textContent = 'Paused • Press Enter to resume';
+        $('end').textContent = 'Paused';
+      } else {
+        btn.textContent = 'Pause (Enter)'; btn.className = 'lc-btn warn';
+        $('summary').textContent = (phase === 'TALK' && qaDur > 0)
+          ? `Next: Q&A (${fmtClockLocal(qaDur)}) • Press Enter to pause`
+          : 'Press Enter to pause • N to finish';
+        $('end').textContent = rem < 0 ? `Over by ${fmtClockLocal(-rem)}` : '';
+      }
+    }
+    $('title').style.display = 'none';
+    $('msg').style.display = 'none';
+    $('phase').textContent = phaseText;
+    $('phase').style.background = phaseBg;
+    $('phase').style.color = phaseFg;
+    if (statusText) {
+      $('status').style.display = 'inline-block';
+      $('status').textContent = statusText;
+      $('status').style.background = statusBg;
+      $('status').style.color = statusFg;
+    } else {
+      $('status').style.display = 'none';
+    }
+    $('clock').textContent = fmtClockLocal(rem);
+    $('clock').style.color = clockCol;
+    fitClock($('clock'), window);
+    $('meta').textContent = `Talk ${fmtClockLocal(talkDur)} • Q&A ${fmtClockLocal(qaDur)}`;
+    $('bar').style.width = (ratio * 100) + '%';
+    $('bar').style.background = barCol;
+    if ($('halfTick')) $('halfTick').style.display = 'block';
+    if ($('warnTick')) {
+      const wr = d > 0 ? (w / d) : 0;
+      if (wr > 0 && wr < 1) { $('warnTick').style.left = (wr * 100) + '%'; $('warnTick').style.display = 'block'; }
+      else $('warnTick').style.display = 'none';
+    }
+    document.body.style.borderColor = borderCol;
+  };
+  const toggleLocal = () => {
+    if (phase === 'READY' || phase === 'DONE') {
+      phase = 'TALK'; paused = false; phaseStart = Date.now(); pausedTotal = 0;
+    } else if (!paused) {
+      paused = true; pausedAt = Date.now();
+    } else {
+      pausedTotal += (Date.now() - pausedAt); paused = false;
+    }
+    renderLocal();
+  };
+  const nextLocal = () => {
+    if (phase === 'READY') { phase = 'TALK'; paused = false; phaseStart = Date.now(); pausedTotal = 0; }
+    else if (phase === 'TALK' && qaDur > 0) { phase = 'QA'; paused = false; phaseStart = Date.now(); pausedTotal = 0; }
+    else if (phase === 'TALK' || phase === 'QA') { phase = 'DONE'; paused = false; }
+    else { phase = 'READY'; paused = false; }
+    renderLocal();
+  };
+  const resetLocal = () => { phase = 'READY'; paused = false; phaseStart = 0; pausedTotal = 0; renderLocal(); };
+  const adjustLocal = delta => {
+    if (phase === 'READY' || phase === 'DONE') { talkDur = Math.max(30, talkDur + delta); }
+    else if (phase === 'TALK') { talkDur = Math.max(30, talkDur + delta); }
+    else if (phase === 'QA') { qaDur = Math.max(30, qaDur + delta); }
+    renderLocal();
+  };
+  $('lcStart').onclick = toggleLocal;
+  $('lcNext').onclick = nextLocal;
+  $('lcReset').onclick = resetLocal;
+  $('lcMinus').onclick = () => adjustLocal(-30);
+  $('lcPlus').onclick = () => adjustLocal(30);
+  document.querySelectorAll('#localControls .preset').forEach(b => {
+    b.onclick = () => {
+      document.querySelectorAll('#localControls .preset').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      talkDur = parseInt(b.dataset.talk, 10) * 60;
+      qaDur = parseInt(b.dataset.qa, 10) * 60;
+      resetLocal();
+    };
+  });
+  window.addEventListener('keydown', e => {
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if ($('connectOverlay').classList.contains('show')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'enter' || k === ' ') { e.preventDefault(); toggleLocal(); }
+    else if (k === 'n') nextLocal();
+    else if (k === 'r') resetLocal();
+    else if (k === '-' || k === '_') adjustLocal(-30);
+    else if (k === '=' || k === '+') adjustLocal(30);
+    else if (k === 'f') $('szFull').click();
+  });
+  renderLocal();
+  tickTimer = setInterval(() => {
+    if (phase === 'TALK' || phase === 'QA') renderLocal();
+  }, 150);
+  void tickTimer;
 }
 $('speakersBtn').onclick = () => { lobbyOpen = !lobbyOpen; lastLobbySig = ''; $('lobby').classList.toggle('show', lobbyOpen); };
 $('stageViewBtn').onclick = selectStage;
