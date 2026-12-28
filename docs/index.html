@@ -204,7 +204,7 @@
   .conn-btn-ghost:hover { background: #27272a; color: #fff; }
   #localControls {
     display: none; flex-direction: column; align-items: center; gap: 8px;
-    margin-top: 10px; width: 100%;
+    margin-top: 10px; padding-bottom: 10px; width: 100%;
   }
   body.local-mode #localControls { display: flex; }
   body.local-mode #syncDot { display: none !important; }
@@ -225,6 +225,15 @@
   .lc-btn.danger { background: #991b1b; border-color: #991b1b; color: #fff; }
   .lc-btn.preset { padding: 4px 9px; font-size: 11.5px; color: #94a3b8; background: #111; }
   .lc-btn.preset.active { color: #38bdf8; border-color: #38bdf8; background: #0c192c; }
+  .lc-label { font-size: 11.5px; color: #94a3b8; font-weight: 600; }
+  .lc-sep { width: 1px; height: 16px; background: #303030; margin: 0 4px; }
+  .lc-field { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: #94a3b8; font-weight: 600; }
+  .lc-num {
+    width: 54px; background: #111; color: #f8fafc; border: 1px solid #303030; border-radius: 6px;
+    padding: 4px 6px; font-size: 12px; font-weight: 700; text-align: center;
+    font-family: "Segoe UI", Arial, sans-serif;
+  }
+  .lc-num:focus { outline: none; border-color: #38bdf8; }
   body.size-corner #localControls, body.mini #localControls { display: none !important; }
 </style>
 </head>
@@ -251,7 +260,7 @@
     <input id="connSpk" class="conn-input" type="number" min="1" placeholder="Leave blank for Lobby / Stage View">
     <button id="connGo" class="conn-btn">Connect</button>
     <button id="connLocalBtn" class="conn-btn-ghost">Use Standalone Timer (No Setup)</button>
-    <div class="conn-tip">Tip: On HTTPS GitHub Pages, browsers block plain <code>http://</code> LAN IPs. Use the HTTPS tunnel link (<b>Pinggy SSH</b> or <b>Cloudflare Tunnel</b>) from TwoMinLeft v0.2.</div>
+    <div class="conn-tip">Tip: On HTTPS GitHub Pages, browsers block plain <code>http://</code> LAN IPs. Use the HTTPS link from the <b>Online</b> button in TwoMinLeft.</div>
   </div>
 </div>
 <div id="lobby">
@@ -288,11 +297,15 @@
       <button id="lcReset" class="lc-btn danger">Reset (R)</button>
     </div>
     <div class="lc-row">
-      <button class="lc-btn preset" data-talk="3" data-qa="1">3+1</button>
-      <button class="lc-btn preset active" data-talk="5" data-qa="2">5+2</button>
-      <button class="lc-btn preset" data-talk="10" data-qa="5">10+5</button>
-      <button class="lc-btn preset" data-talk="15" data-qa="5">15+5</button>
-      <button class="lc-btn preset" data-talk="20" data-qa="10">20+10</button>
+      <label class="lc-field" for="lcTalkMin" title="Custom talk length in minutes (supports 0.5)">Talk <input id="lcTalkMin" class="lc-num" type="number" min="0.5" max="180" step="0.5" value="5">m</label>
+      <label class="lc-field" for="lcQaMin" title="Custom Q&A length in minutes (0 to skip Q&A)">Q&amp;A <input id="lcQaMin" class="lc-num" type="number" min="0" max="180" step="0.5" value="2">m</label>
+      <span class="lc-sep" aria-hidden="true"></span>
+      <span class="lc-label" title="Quick presets in Talk + Q&A minutes">Presets:</span>
+      <button class="lc-btn preset" data-talk="3" data-qa="1" title="3 min talk + 1 min Q&A">3+1</button>
+      <button class="lc-btn preset active" data-talk="5" data-qa="2" title="5 min talk + 2 min Q&A">5+2</button>
+      <button class="lc-btn preset" data-talk="10" data-qa="5" title="10 min talk + 5 min Q&A">10+5</button>
+      <button class="lc-btn preset" data-talk="15" data-qa="5" title="15 min talk + 5 min Q&A">15+5</button>
+      <button class="lc-btn preset" data-talk="20" data-qa="10" title="20 min talk + 10 min Q&A">20+10</button>
     </div>
   </div>
 </div>
@@ -652,7 +665,33 @@ async function ensureWakeLock() {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     ensureWakeLock();
-    if (apiBase) {
+    const _fitCanvas = document.createElement('canvas');
+const _fitCtx = _fitCanvas.getContext('2d');
+const fitClock = (el, win) => {
+  if (!el || !win || !_fitCtx) return;
+  const cw = Math.max(el.clientWidth || 0, (win.innerWidth || 0) - 16);
+  const ch = el.clientHeight || (win.innerHeight * 0.65);
+  if (cw < 80 || ch < 36) return;
+  const txt = (el.textContent || '00:00').trim();
+  const tmpl = (txt.split(':').length === 3) ? '0:00:00' : (txt.startsWith('-') ? '-00:00' : '00:00');
+  const cs = win.getComputedStyle(el);
+  const fam = cs.fontFamily || 'Segoe UI, sans-serif';
+  const weight = cs.fontWeight || '800';
+  const availW = cw * 0.98;
+  const availH = ch * 0.88;
+  let lo = 16, hi = 720, best = 16;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    _fitCtx.font = `${weight} ${mid}px ${fam}`;
+    const w = _fitCtx.measureText(tmpl).width;
+    const h = mid * 0.78;
+    if (w <= availW && h <= availH) { best = mid; lo = mid + 1; }
+    else { hi = mid - 1; }
+  }
+  el.style.fontSize = best + 'px';
+};
+window.addEventListener('resize', () => fitClock($('clock'), window));
+if (apiBase) {
       pollOnce();
       if (!usingSse || !sseSource || sseSource.readyState === 2) connectStream();
     }
@@ -661,6 +700,32 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('click', ensureWakeLock, { passive: true });
 document.addEventListener('touchstart', ensureWakeLock, { passive: true });
 ensureWakeLock();
+const _fitCanvas = document.createElement('canvas');
+const _fitCtx = _fitCanvas.getContext('2d');
+const fitClock = (el, win) => {
+  if (!el || !win || !_fitCtx) return;
+  const cw = Math.max(el.clientWidth || 0, (win.innerWidth || 0) - 16);
+  const ch = el.clientHeight || (win.innerHeight * 0.65);
+  if (cw < 80 || ch < 36) return;
+  const txt = (el.textContent || '00:00').trim();
+  const tmpl = (txt.split(':').length === 3) ? '0:00:00' : (txt.startsWith('-') ? '-00:00' : '00:00');
+  const cs = win.getComputedStyle(el);
+  const fam = cs.fontFamily || 'Segoe UI, sans-serif';
+  const weight = cs.fontWeight || '800';
+  const availW = cw * 0.98;
+  const availH = ch * 0.88;
+  let lo = 16, hi = 720, best = 16;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    _fitCtx.font = `${weight} ${mid}px ${fam}`;
+    const w = _fitCtx.measureText(tmpl).width;
+    const h = mid * 0.78;
+    if (w <= availW && h <= availH) { best = mid; lo = mid + 1; }
+    else { hi = mid - 1; }
+  }
+  el.style.fontSize = best + 'px';
+};
+window.addEventListener('resize', () => fitClock($('clock'), window));
 if (apiBase) {
   sessionStorage.setItem('ct_api', apiBase);
   startPollingFallback();
@@ -784,10 +849,31 @@ function startStandaloneTimer() {
     renderLocal();
   };
   const resetLocal = () => { phase = 'READY'; paused = false; phaseStart = 0; pausedTotal = 0; renderLocal(); };
+  const fmtMinInput = sec => {
+    const m = Math.round((sec / 60) * 100) / 100;
+    return Number.isInteger(m) ? String(m) : String(m);
+  };
+  const syncDurationInputs = () => {
+    if ($('lcTalkMin') && document.activeElement !== $('lcTalkMin')) $('lcTalkMin').value = fmtMinInput(talkDur);
+    if ($('lcQaMin') && document.activeElement !== $('lcQaMin')) $('lcQaMin').value = fmtMinInput(qaDur);
+    document.querySelectorAll('#localControls .preset').forEach(x => {
+      const match = parseInt(x.dataset.talk, 10) * 60 === talkDur && parseInt(x.dataset.qa, 10) * 60 === qaDur;
+      x.classList.toggle('active', match);
+    });
+  };
+  const applyCustomDurations = () => {
+    const rawTalk = parseFloat($('lcTalkMin').value);
+    const rawQa = parseFloat($('lcQaMin').value);
+    if (!Number.isNaN(rawTalk) && rawTalk > 0) talkDur = Math.max(30, Math.min(180 * 60, Math.round(rawTalk * 60)));
+    if (!Number.isNaN(rawQa) && rawQa >= 0) qaDur = Math.max(0, Math.min(180 * 60, Math.round(rawQa * 60)));
+    syncDurationInputs();
+    resetLocal();
+  };
   const adjustLocal = delta => {
     if (phase === 'READY' || phase === 'DONE') { talkDur = Math.max(30, talkDur + delta); }
     else if (phase === 'TALK') { talkDur = Math.max(30, talkDur + delta); }
     else if (phase === 'QA') { qaDur = Math.max(30, qaDur + delta); }
+    syncDurationInputs();
     renderLocal();
   };
   $('lcStart').onclick = toggleLocal;
@@ -795,15 +881,23 @@ function startStandaloneTimer() {
   $('lcReset').onclick = resetLocal;
   $('lcMinus').onclick = () => adjustLocal(-30);
   $('lcPlus').onclick = () => adjustLocal(30);
+  if ($('lcTalkMin')) {
+    $('lcTalkMin').addEventListener('change', applyCustomDurations);
+    $('lcTalkMin').addEventListener('keydown', e => { if (e.key === 'Enter') { applyCustomDurations(); $('lcTalkMin').blur(); } });
+  }
+  if ($('lcQaMin')) {
+    $('lcQaMin').addEventListener('change', applyCustomDurations);
+    $('lcQaMin').addEventListener('keydown', e => { if (e.key === 'Enter') { applyCustomDurations(); $('lcQaMin').blur(); } });
+  }
   document.querySelectorAll('#localControls .preset').forEach(b => {
     b.onclick = () => {
-      document.querySelectorAll('#localControls .preset').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
       talkDur = parseInt(b.dataset.talk, 10) * 60;
       qaDur = parseInt(b.dataset.qa, 10) * 60;
+      syncDurationInputs();
       resetLocal();
     };
   });
+  syncDurationInputs();
   window.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     if ($('connectOverlay').classList.contains('show')) return;
@@ -845,32 +939,6 @@ const presetRect = mode => {
   }
   return { w: aw, h: ah, x: al, y: at };
 };
-const _fitCanvas = document.createElement('canvas');
-const _fitCtx = _fitCanvas.getContext('2d');
-const fitClock = (el, win) => {
-  if (!el || !win || !_fitCtx) return;
-  const cw = Math.max(el.clientWidth || 0, (win.innerWidth || 0) - 16);
-  const ch = el.clientHeight || (win.innerHeight * 0.65);
-  if (cw < 80 || ch < 36) return;
-  const txt = (el.textContent || '00:00').trim();
-  const tmpl = (txt.split(':').length === 3) ? '0:00:00' : (txt.startsWith('-') ? '-00:00' : '00:00');
-  const cs = win.getComputedStyle(el);
-  const fam = cs.fontFamily || 'Segoe UI, sans-serif';
-  const weight = cs.fontWeight || '800';
-  const availW = cw * 0.98;
-  const availH = ch * 0.88;
-  let lo = 16, hi = 720, best = 16;
-  while (lo <= hi) {
-    const mid = (lo + hi) >> 1;
-    _fitCtx.font = `${weight} ${mid}px ${fam}`;
-    const w = _fitCtx.measureText(tmpl).width;
-    const h = mid * 0.78;
-    if (w <= availW && h <= availH) { best = mid; lo = mid + 1; }
-    else { hi = mid - 1; }
-  }
-  el.style.fontSize = best + 'px';
-};
-window.addEventListener('resize', () => fitClock($('clock'), window));
 const applySizeClass = mode => {
   document.body.classList.remove('size-corner', 'size-quarter', 'size-half', 'mini');
   if (mode === 'corner' || mode === 'quarter' || mode === 'half') document.body.classList.add('size-' + mode);
