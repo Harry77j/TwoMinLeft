@@ -76,7 +76,7 @@ MONO_FONT = "Consolas" if sys.platform.startswith("win") else "Courier"
 # Clean wide bold non-slashed display font for huge conference clock
 DISPLAY_FONT_CANDIDATES = ("Segoe UI", "Arial", "Helvetica", "Bahnschrift")
 
-APP_VERSION = "v0.1.0"
+APP_VERSION = "v0.1.1"
 APP_TITLE = f"TwoMinLeft {APP_VERSION}"
 APP_DIR = (
     Path(sys.executable).resolve().parent

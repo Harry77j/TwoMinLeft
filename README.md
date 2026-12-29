@@ -38,7 +38,7 @@ Works offline after the first load, and you can install it from your browser ("A
 
 Need dual-screen **Stage Display (`D`)**, a **Speaker Queue CSV (`Q`)**, **Live Messages (`S`)**, or **offline phone QR mirroring**?
 
-1. Download **`TwoMinLeft_v0.1.0.exe`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest).
+1. Download **`TwoMinLeft_v0.1.1.exe`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest).
 2. Double-click to open (no install, no account, works completely offline).
 3. Press **`Enter`** or **`Space`** to start timing.
 
@@ -55,11 +55,13 @@ Because this free open-source `.exe` is unsigned, Windows may show a one-time no
 
 </details>
 
-### Option 2: Run on macOS / Linux (Python)
+### Option 2: Run on macOS (App Download or Python)
 
 No install needed for the **[Web Timer](https://harry77j.github.io/TwoMinLeft/)**, which works on macOS Safari and Chrome (offline-capable PWA).
 
-For the full desktop app (Stage Display, Speaker Queue, Live Messages, QR phone mirror), run with Python 3.10+ (zero extra packages):
+For the desktop app, download **`TwoMinLeft_macOS.zip`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest), unzip it, and move `TwoMinLeft.app` to Applications. Because it is unsigned, right-click the app and choose **Open** on first launch.
+
+Prefer Python? Run directly with Python 3.10+ (zero extra packages):
 
 ```bash
 git clone https://github.com/Harry77j/TwoMinLeft.git
@@ -138,8 +140,8 @@ Note: Strict university or corporate networks may block external links. Offline 
 <details>
 <summary><b>Verify Checksum (SHA256) or Run From Python Source</b></summary>
 
-**SHA256 (`TwoMinLeft_v0.1.0.exe`):**  
-`74E99823A63C5D78074B86A40A404D81237A37F4397B4B746501E0CECDC12F01`
+**SHA256 (`TwoMinLeft_v0.1.1.exe`):**  
+`FD0CF36FA8360F71E02085CA282EEE87BF00EC38A327585A6666496D63D8B12C`
 
 Prefer not to run a prebuilt binary? Run directly from Python source (Python 3.10+, zero extra packages):
 
@@ -153,7 +155,7 @@ Build the Windows `.exe` yourself:
 
 ```bash
 pip install pyinstaller
-python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.1.0" "timer_app.py"
+python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.1.1" "timer_app.py"
 ```
 
 </details>

@@ -38,7 +38,7 @@
 
 듀얼 모니터용 **Stage Display(`D`)**, **발표자 큐 CSV(`Q`)**, **라이브 메시지(`S`)**, **오프라인 QR 폰 미러**가 필요하다면 데스크톱 버전을 사용하세요.
 
-1. [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest)에서 **`TwoMinLeft_v0.1.0.exe`** 다운로드.
+1. [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest)에서 **`TwoMinLeft_v0.1.1.exe`** 다운로드.
 2. 더블 클릭으로 실행 (설치 없음 · 계정 없음 · 완전 오프라인).
 3. **`Enter`** 또는 **`Space`**로 타이머 시작.
 
@@ -55,11 +55,13 @@
 
 </details>
 
-### macOS / Linux에서 실행하기 (Python)
+### macOS에서 실행하기 (앱 다운로드 또는 Python)
 
 설치가 필요 없는 **[웹 타이머](https://harry77j.github.io/TwoMinLeft/)**는 macOS Safari·Chrome에서도 바로 동작합니다(오프라인 PWA 지원).
 
-데스크톱 앱 전체 기능(Stage Display, 발표자 큐, 라이브 메시지, QR 폰 미러)을 쓰려면 Python 3.10+로 바로 실행하세요(외부 패키지 0개):
+데스크톱 앱은 [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest)에서 **`TwoMinLeft_macOS.zip`**을 받아 압축을 푼 뒤 `TwoMinLeft.app`을 응용 프로그램 폴더로 옮기세요. 미서명 앱이므로 처음 실행할 때는 **우클릭 → 열기**로 실행하면 됩니다.
+
+Python으로 직접 실행하려면(Python 3.10+, 외부 패키지 0개):
 
 ```bash
 git clone https://github.com/Harry77j/TwoMinLeft.git
@@ -138,8 +140,8 @@ macOS에서는 `⌘ + ,`로 설정이 열립니다. Homebrew Python에서 tkinte
 <details>
 <summary><b>체크섬(SHA256) 확인 & 소스 직접 실행/빌드</b></summary>
 
-**SHA256 (`TwoMinLeft_v0.1.0.exe`):**  
-`74E99823A63C5D78074B86A40A404D81237A37F4397B4B746501E0CECDC12F01`
+**SHA256 (`TwoMinLeft_v0.1.1.exe`):**  
+`FD0CF36FA8360F71E02085CA282EEE87BF00EC38A327585A6666496D63D8B12C`
 
 Python 소스에서 직접 실행하기 (Python 3.10+, 외부 패키지 없음):
 
@@ -153,7 +155,7 @@ Windows `.exe` 직접 빌드:
 
 ```bash
 pip install pyinstaller
-python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.1.0" "timer_app.py"
+python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.1.1" "timer_app.py"
 ```
 
 </details>
