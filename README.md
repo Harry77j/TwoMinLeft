@@ -1,5 +1,7 @@
 <div align="center">
 
+**English** | [한국어](README.ko.md)
+
 # <img src="docs/logo.svg" alt="TwoMinLeft logo" width="38" height="38"> TwoMinLeft
 
 *"No speech shall run past breaks."*
@@ -52,6 +54,20 @@ Because this free open-source `.exe` is unsigned, Windows may show a one-time no
 </p>
 
 </details>
+
+### Option 2: Run on macOS / Linux (Python)
+
+No install needed for the **[Web Timer](https://harry77j.github.io/TwoMinLeft/)**, which works on macOS Safari and Chrome (offline-capable PWA).
+
+For the full desktop app (Stage Display, Speaker Queue, Live Messages, QR phone mirror), run with Python 3.10+ (zero extra packages):
+
+```bash
+git clone https://github.com/Harry77j/TwoMinLeft.git
+cd TwoMinLeft
+python3 timer_app.py
+```
+
+On macOS, `⌘ + ,` opens Settings. If tkinter is missing on Homebrew Python, run `brew install python-tk`.
 
 ---
 

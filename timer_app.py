@@ -21,7 +21,6 @@ import tkinter as tk
 import urllib.error
 import urllib.request
 import webbrowser
-from ctypes import wintypes
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum
@@ -30,6 +29,11 @@ from pathlib import Path
 from tkinter import filedialog, font as tkfont, messagebox, ttk
 from typing import Callable
 from urllib.parse import parse_qs, urlparse
+
+if sys.platform.startswith("win"):
+    from ctypes import wintypes
+else:
+    wintypes = None  # type: ignore[assignment]
 
 try:
     import winsound  # type: ignore[import-not-found]
@@ -1975,6 +1979,8 @@ class ConferenceTimerApp:
         self.hint_label.pack(padx=10, pady=(2, 8))
 
     def _apply_window_icon(self) -> None:
+        if not sys.platform.startswith("win"):
+            return
         base_dirs = [Path(getattr(sys, "_MEIPASS", APP_DIR)), APP_DIR / "docs", APP_DIR]
         for d in base_dirs:
             ico = d / "twominleft.ico"
@@ -2007,6 +2013,7 @@ class ConferenceTimerApp:
             padx=12,
             pady=7,
             cursor="hand2",
+            highlightbackground=bg,
         )
         self._attach_hover(btn, bg, hover_bg)
         if btn.winfo_toplevel() is self.root:
@@ -2069,6 +2076,8 @@ class ConferenceTimerApp:
         for key in ("<Key-i>", "<Key-I>"):
             self.root.bind_all(key, self._shortcut_guard(self.toggle_mini_timer))
         self.root.bind_all("<Control-comma>", lambda _e: self.open_settings_window())
+        if sys.platform == "darwin":
+            self.root.bind_all("<Command-comma>", lambda _e: self.open_settings_window())
         # Double-clicking stage toggles Clean Presentation Mode quickly
         self.timer_canvas.bind("<Double-Button-1>", lambda _e: self.toggle_chrome_visibility())
         # When paused, any regular key (except direct action shortcuts) resumes immediately
