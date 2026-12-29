@@ -393,8 +393,17 @@ const showTurnToast = () => {
   if (toastTimer) clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3500);
 };
+const safeApiUrl = (raw) => {
+  if (!raw) return '';
+  try {
+    const u = new URL(raw);
+    return (u.protocol === 'http:' || u.protocol === 'https:') ? raw.replace(/\/+$/, '') : '';
+  } catch {
+    return '';
+  }
+};
 const params0 = new URLSearchParams(location.search);
-let apiBase = (params0.get('api') || sessionStorage.getItem('ct_api') || '').trim().replace(/\/+$/, '');
+let apiBase = safeApiUrl((params0.get('api') || sessionStorage.getItem('ct_api') || '').trim());
 const openConnect = () => {
   $('connUrl').value = apiBase;
   $('connSpk').value = selectedSpeaker > 0 ? String(selectedSpeaker) : '';
@@ -403,7 +412,7 @@ const openConnect = () => {
 $('connBtn').style.display = 'inline-block';
 $('connBtn').onclick = openConnect;
 $('connGo').onclick = () => {
-  const raw = ($('connUrl').value || '').trim().replace(/\/+$/, '');
+  const raw = safeApiUrl(($('connUrl').value || '').trim());
   if (!raw) { $('connUrl').focus(); return; }
   apiBase = raw;
   sessionStorage.setItem('ct_api', apiBase);
