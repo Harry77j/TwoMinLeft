@@ -66,15 +66,7 @@ Windows, macOS, 태블릿, 스마트폰 어디서나 열기만 하면 됩니다.
 2. `TwoMinLeft.app`을 응용 프로그램 폴더로 이동
 3. 미서명 앱이므로 첫 실행 시 **우클릭 → 열기** 선택
 
-Python으로 직접 실행할 수도 있습니다 (Python 3.10+ 필요, 외부 패키지 설치 불필요):
-
-```bash
-git clone https://github.com/Harry77j/TwoMinLeft.git
-cd TwoMinLeft
-python3 timer_app.py
-```
-
-macOS에서 `⌘ + ,`를 누르면 설정창이 열립니다. Homebrew Python에 tkinter가 없다면 `brew install python-tk`를 먼저 실행하세요.
+macOS에서는 `⌘ + ,`로 설정창이 열립니다.
 
 ---
 
@@ -155,6 +147,8 @@ git clone https://github.com/Harry77j/TwoMinLeft.git
 cd TwoMinLeft
 python timer_app.py   # macOS/Linux: python3 timer_app.py
 ```
+
+macOS Homebrew Python에 tkinter가 없다면 `brew install python-tk`를 먼저 실행하세요.
 
 Windows `.exe` 직접 빌드 방법:
 

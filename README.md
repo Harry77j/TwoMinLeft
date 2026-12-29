@@ -55,21 +55,11 @@ Because this free open-source `.exe` is unsigned, Windows may show a one-time no
 
 </details>
 
-### Option 2: Run on macOS (App Download or Python)
+### Option 2: Run on macOS (App Download)
 
 No install needed for the **[Web Timer](https://harry77j.github.io/TwoMinLeft/)**, which works on macOS Safari and Chrome (offline-capable PWA).
 
-For the desktop app, download **`TwoMinLeft_macOS.zip`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest), unzip it, and move `TwoMinLeft.app` to Applications. Because it is unsigned, right-click the app and choose **Open** on first launch.
-
-Prefer Python? Run directly with Python 3.10+ (zero extra packages):
-
-```bash
-git clone https://github.com/Harry77j/TwoMinLeft.git
-cd TwoMinLeft
-python3 timer_app.py
-```
-
-On macOS, `⌘ + ,` opens Settings. If tkinter is missing on Homebrew Python, run `brew install python-tk`.
+For the desktop app, download **`TwoMinLeft_macOS.zip`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest), unzip it, and move `TwoMinLeft.app` to Applications. Because it is unsigned, right-click the app and choose **Open** on first launch. On macOS, `⌘ + ,` opens Settings.
 
 ---
 
@@ -148,8 +138,10 @@ Prefer not to run a prebuilt binary? Run directly from Python source (Python 3.1
 ```bash
 git clone https://github.com/Harry77j/TwoMinLeft.git
 cd TwoMinLeft
-python timer_app.py
+python timer_app.py   # macOS/Linux: python3 timer_app.py
 ```
+
+On macOS, if tkinter is missing on Homebrew Python, run `brew install python-tk`.
 
 Build the Windows `.exe` yourself:
 
