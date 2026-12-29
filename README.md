@@ -14,7 +14,7 @@
 [![Platform](docs/badges/platform.svg)](#quick-start)
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 
-**[▶ Open Web Timer (no install)](https://harry77j.github.io/TwoMinLeft/)** • **[⬇️ Windows .exe (optional)](#offline-desktop-app-optional-windows-exe)** • **[Visual Guide](docs/guide.md)**
+**[▶ Open Web Timer (no install)](https://harry77j.github.io/TwoMinLeft/)** • **[⬇️ Desktop App (optional)](#offline-desktop-app-optional)** • **[Visual Guide](docs/guide.md)**
 
 </div>
 
@@ -34,10 +34,11 @@ Works offline after the first load, and you can install it from your browser ("A
 
 ---
 
-## Offline Desktop App (Optional, Windows .exe)
+## Offline Desktop App (Optional)
 
 Need dual-screen **Stage Display (`D`)**, a **Speaker Queue CSV (`Q`)**, **Live Messages (`S`)**, or **offline phone QR mirroring**?
 
+### Windows
 1. Download **`TwoMinLeft_v0.1.1.exe`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest).
 2. Double-click to open (no install, no account, works completely offline).
 3. Press **`Enter`** or **`Space`** to start timing.
@@ -55,7 +56,7 @@ Because this free open-source `.exe` is unsigned, Windows may show a one-time no
 
 </details>
 
-### Option 2: Run on macOS (App Download)
+### macOS
 
 No install needed for the **[Web Timer](https://harry77j.github.io/TwoMinLeft/)**, which works on macOS Safari and Chrome (offline-capable PWA).
 
