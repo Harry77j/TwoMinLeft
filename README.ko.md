@@ -4,17 +4,17 @@
 
 # <img src="docs/logo.svg" alt="TwoMinLeft logo" width="38" height="38"> TwoMinLeft
 
-*"쉬는 시간은 지켜져야 합니다."*
+*"교수님.. 언제 끝..."*
 
-**발표 시간과 휴대폰 동기화를 한 번에 잡는 무료·오프라인 타이머.**  
-100% 무료 오픈소스 · 계정 없음 · 구독 없음.
+**발표 시간을 지켜주는 무료 오프라인 타이머이며, 스마트폰과도 실시간 연동됩니다.**  
+계정 생성이나 구독 없이 브라우저에서 즉시 실행하세요.
 
 [![Version](docs/badges/version.svg)](https://github.com/Harry77j/TwoMinLeft/releases)
 [![Free](docs/badges/free.svg)](LICENSE)
 [![Platform](docs/badges/platform.svg)](#빠른-시작-설치-없음)
 [![License: MIT](docs/badges/license.svg)](LICENSE)
 
-**[▶ 웹 타이머 열기 (설치 없음)](https://harry77j.github.io/TwoMinLeft/)** • **[⬇️ Windows .exe (선택)](#오프라인-데스크톱-앱-선택-windows-exe)** • **[사용 가이드](docs/guide.md)**
+**[▶ 웹 타이머 열기 (설치 없음)](https://harry77j.github.io/TwoMinLeft/)** • **[⬇️ Windows .exe 받기](#데스크톱-앱-선택)** • **[그림으로 보는 가이드](docs/guide.ko.md)**
 
 </div>
 
@@ -26,28 +26,31 @@
 
 ## 빠른 시작 (설치 없음)
 
-1. **[harry77j.github.io/TwoMinLeft](https://harry77j.github.io/TwoMinLeft/)** 열기 (Windows · macOS · 태블릿 · 폰).
-2. **Talk** / **Q&A** 분을 직접 입력하거나 프리셋(`5+2` 등) 선택.
-3. **`Enter`** 또는 **`Space`**를 눌러 시작.
+Windows, macOS, 태블릿, 스마트폰 어디서든 바로 사용 가능합니다.
 
-첫 로드 후에는 오프라인에서도 동작하며, 브라우저에서 *"홈 화면에 추가 / 앱 설치"*로 PWA 앱처럼 보안 경고 없이 쓸 수 있습니다.
+1. **[harry77j.github.io/TwoMinLeft](https://harry77j.github.io/TwoMinLeft/)** 접속
+2. **Talk** / **Q&A** 시간 입력 또는 `5+2` 같은 프리셋 선택
+3. **`Enter`** 또는 **`Space`**로 타이머 시작
+
+인터넷이 끊겨도 문제없습니다. 브라우저의 *"홈 화면에 추가"* 기능을 통해 앱처럼 편리하게 사용 가능합니다.
 
 ---
 
-## 오프라인 데스크톱 앱 (선택, Windows .exe)
+## 데스크톱 앱 (선택)
 
-듀얼 모니터용 **Stage Display(`D`)**, **발표자 큐 CSV(`Q`)**, **라이브 메시지(`S`)**, **오프라인 QR 폰 미러**가 필요하다면 데스크톱 버전을 사용하세요.
+듀얼 모니터용 **Stage Display(`D`)**, **발표자 큐 CSV(`Q`)**, **라이브 메시지(`S`)**, **QR 폰 미러** 기능이 필요하다면 데스크톱 버전을 추천합니다.
 
-1. [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest)에서 **`TwoMinLeft_v0.1.1.exe`** 다운로드.
-2. 더블 클릭으로 실행 (설치 없음 · 계정 없음 · 완전 오프라인).
-3. **`Enter`** 또는 **`Space`**로 타이머 시작.
+### Windows
+1. [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest)에서 **`TwoMinLeft_v0.1.1.exe`** 다운로드
+2. 파일 더블 클릭하여 실행 (설치 과정 없는 완전 오프라인 방식)
+3. **`Enter`** 또는 **`Space`**로 시작
 
-**핵심 단축키:** `Enter` 시작/일시정지 • `N` 다음 단계 • `D` 보조 화면 • `S` 메시지
+**자주 쓰는 키:** `Enter` 시작/일시정지 • `N` 다음 단계 • `D` 보조 화면 • `S` 메시지
 
 <details>
-<summary>처음 실행 시 Windows 보안 안내가 뜰 때</summary>
+<summary>처음 실행할 때 Windows 경고창이 뜨나요?</summary>
 
-무료 오픈소스 미서명 `.exe` 특성상 Windows SmartScreen 안내가 한 번 뜰 수 있습니다. **추가 정보 → 실행**을 클릭하세요.
+무료 개인 오픈소스 프로젝트라 유료 코드 서명이 포함되어 있지 않습니다. 처음 한 번만 안내창이 뜰 수 있으며, **추가 정보 → 실행**을 클릭하면 정상적으로 작동합니다.
 
 <p align="center">
   <img src="docs/images/smartscreen-steps.png" alt="Windows SmartScreen 안내: 추가 정보 클릭 후 실행 클릭" width="640">
@@ -55,13 +58,14 @@
 
 </details>
 
-### macOS에서 실행하기 (앱 다운로드 또는 Python)
+### macOS
+웹 타이머는 Safari나 Chrome에서 바로 사용 가능합니다. 데스크톱 앱이 필요하다면 아래 절차를 따르세요.
 
-설치가 필요 없는 **[웹 타이머](https://harry77j.github.io/TwoMinLeft/)**는 macOS Safari·Chrome에서도 바로 동작합니다(오프라인 PWA 지원).
+1. [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest)에서 **`TwoMinLeft_macOS.zip`** 다운로드 및 압축 해제
+2. `TwoMinLeft.app`을 응용 프로그램 폴더로 이동
+3. 미서명 앱이므로 첫 실행 시 **우클릭 → 열기** 선택
 
-데스크톱 앱은 [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest)에서 **`TwoMinLeft_macOS.zip`**을 받아 압축을 푼 뒤 `TwoMinLeft.app`을 응용 프로그램 폴더로 옮기세요. 미서명 앱이므로 처음 실행할 때는 **우클릭 → 열기**로 실행하면 됩니다.
-
-Python으로 직접 실행하려면(Python 3.10+, 외부 패키지 0개):
+Python으로 직접 실행할 수도 있습니다 (Python 3.10+ 필요, 외부 패키지 설치 불필요):
 
 ```bash
 git clone https://github.com/Harry77j/TwoMinLeft.git
@@ -69,46 +73,46 @@ cd TwoMinLeft
 python3 timer_app.py
 ```
 
-macOS에서는 `⌘ + ,`로 설정이 열립니다. Homebrew Python에서 tkinter가 없다면 `brew install python-tk`를 먼저 실행하세요.
+macOS에서 `⌘ + ,`를 누르면 설정창이 열립니다. Homebrew Python에 tkinter가 없다면 `brew install python-tk`를 먼저 실행하세요.
 
 ---
 
-## 왜 TwoMinLeft인가요?
+## 주요 장점
 
-학회 좌장, 학생, 교수님이 구독료나 불안정한 학회 Wi-Fi 걱정 없이 발표 시간을 깔끔하게 관리할 수 있도록 만들었습니다.
+학회 좌장, 대학원생, 교수님이 불안정한 Wi-Fi나 구독료 걱정 없이 쓰도록 만들었습니다.
 
-- **오프라인 기본:** 인터넷 없이 노트북에서 단독 실행.
-- **시인성 높은 화면:** 순수 블랙 배경, 노란 경고, 빨간 초과 표시, 선택형 알림음.
-- **보조 화면(`D`):** 발표자용 큰 숫자 화면 + 원클릭 크기 조절(**Corner | ¼ | Half | Full**).
-- **라이브 메시지(`S`):** *"마무리해 주세요"*, *"마이크 가까이 말씀해 주세요"* 같은 짧은 안내 표시.
-- **필요할 때만 폰 연동:** 내 폰이나 발표자 폰에서 실시간으로 남은 시간 확인.
+- **오프라인 우선:** 인터넷 연결 없이 노트북 하나로 모든 작업이 가능합니다.
+- **가독성 높은 화면:** 블랙 배경, 노란 경고, 빨간 초과 표시 및 선택형 알림음을 지원합니다.
+- **보조 화면(`D`):** 발표자만 확인하는 큰 숫자 화면입니다. 버튼 하나로 크기를 조절합니다 (**Corner | ¼ | Half | Full**).
+- **조용한 메시지(`S`):** 발표를 방해하지 않고 *"마무리해 주세요"*, *"마이크를 가까이 대주세요"* 같은 안내를 띄웁니다.
+- **폰 연동:** QR 코드나 링크를 통해 발표자 폰으로 화면을 실시간 공유합니다.
 
 ---
 
-## 오프라인 기본 (선택형 폰 연동)
+## 오프라인이 기본입니다 (폰 연동은 선택)
 
-기본적으로 모든 동작은 100% 오프라인이며, 직접 켜지 않는 한 어떤 데이터도 외부로 나가지 않습니다.
+사용자가 직접 켜지 않는 한 어떤 데이터도 외부로 나가지 않습니다.
 
-- **같은 Wi-Fi (기본):** 우측 하단 **Local** 버튼을 누르면 QR 코드와 링크가 열립니다. 인터넷·외부 서버 없이 같은 Wi-Fi의 폰/태블릿에서 바로 볼 수 있습니다.
-- **다른 Wi-Fi / 모바일 데이터 (선택, 기본 꺼짐):** 노트북으로 발표하고 폰 데이터로 확인해야 할 때는 **Online ▾** 버튼으로 **실행 중에만 유지되는 임시 링크**를 만들 수 있습니다(계정 없음 · 클라우드 저장 없음). 활성화되면 초록색(**● Online**)으로 표시되며, 폰 화면 꺼짐을 방지하고, **Stop Online**을 누르거나 앱을 닫으면 즉시 사라집니다.
-- **깔끔한 발표자 화면:** Stage Display(`D`)와 폰 미러 화면에서는 `N to advance`, `Press Enter to pause` 같은 진행자용 힌트를 자동으로 숨깁니다.
+- **같은 Wi-Fi 사용 시 (기본):** 오른쪽 아래 **Local**을 누르면 QR 코드와 링크가 나타납니다. 인터넷 없이도 같은 네트워크라면 즉시 연결됩니다.
+- **다른 Wi-Fi / 모바일 데이터 사용 시 (선택):** 노트북은 발표용, 폰은 데이터로 확인하고 싶을 때 **Online ▾**을 누르세요. 앱이 켜져 있는 동안만 유효한 **임시 링크**를 생성합니다(계정 및 클라우드 저장 없음). 활성화 시 초록색(**● Online**)으로 표시되며, **Stop Online**을 누르거나 앱을 닫으면 즉시 연결이 끊깁니다.
+- **깔끔한 발표자 화면:** Stage Display(`D`)와 폰 화면에서는 `N to advance` 같은 진행자용 힌트를 자동으로 숨깁니다.
 
 <details>
-<summary><b>단축키 전체 보기</b></summary>
+<summary><b>단축키 모아보기</b></summary>
 
 | 키 | 동작 |
 |---|---|
-| `Enter` / `Space` | 시작 또는 일시정지 (`Space`는 입력창 밖에서 동작) |
-| `P` | 일시정지 (보조 단축키) |
-| `아무 키` | 일시정지 상태에서 재개 |
+| `Enter` / `Space` | 시작 / 일시정지 (`Space`는 입력창 밖에서 동작) |
+| `P` | 일시정지 (보조 키) |
+| `아무 키` | 일시정지 해제 |
 | `N` / `R` | 다음 단계 / 초기화 |
 | `=` / `-` | 30초 추가 / 감소 |
 | `D` / `I` | Stage Display / 미니 타이머 |
-| `S` | 발표자 메시지 전송 |
+| `S` | 발표자에게 메시지 전송 |
 | `Q` / `L` | 발표자 큐 / 세션 로그 |
-| `H` / `F` | 컨트롤 숨김 / 전체화면 |
-| `M` / `T` | 알림음 음소거 / 항상 위 |
-| `Ctrl + ,` (`⌘ + ,`) | 설정 및 가이드 열기 |
+| `H` / `F` | 컨트롤 숨기기 / 전체화면 |
+| `M` / `T` | 소리 끄기 / 항상 위에 고정 |
+| `Ctrl + ,` (`⌘ + ,`) | 설정 & 가이드 열기 |
 | `Esc` | 팝업 닫기 / 전체화면 종료 |
 
 </details>
@@ -116,34 +120,34 @@ macOS에서는 `⌘ + ,`로 설정이 열립니다. Homebrew Python에서 tkinte
 <details>
 <summary><b>발표자 큐 & CSV 가져오기 (`Q`)</b></summary>
 
-- 발표 순서를 미리 정리하고 시간 수정·순서 변경 가능.
-- [`sample_speakers.csv`](sample_speakers.csv) 형식으로 스프레드시트 일괄 가져오기 지원.
-- 발표자가 자기 링크(`?speaker=1`, `?speaker=2`, ...)를 열면 초록 점 표시.
-- **Copy All Links** 버튼으로 전체 링크를 한 번에 복사.
-- 전체 화면 가이드: [docs/guide.md](docs/guide.md) (영문).
+- 발표 순서를 미리 등록하고 시간 수정 및 순서 변경을 관리합니다.
+- [`sample_speakers.csv`](sample_speakers.csv) 형식으로 엑셀/시트 일정을 한 번에 불러옵니다.
+- 발표자가 본인 링크(`?speaker=1`, `?speaker=2` ...)를 열면 초록색 점이 표시됩니다.
+- **Copy All Links** 버튼으로 전체 링크를 한 번에 복사합니다.
+- 상세 설명은 [docs/guide.ko.md](docs/guide.ko.md)를 참고하세요.
 
 </details>
 
 <details>
 <summary><b>고급: 외부 링크 옵션 (다른 Wi-Fi / 모바일 데이터)</b></summary>
 
-발표자나 폰이 다른 네트워크에 있을 때 **Online ▾** 버튼 또는 **설정(`Ctrl + ,` / `⌘ + ,`)**에서 선택할 수 있습니다.
+폰이나 발표자가 다른 네트워크에 있다면 **Online ▾** 버튼 또는 **설정(`Ctrl + ,` / `⌘ + ,`)**에서 선택합니다.
 
-1. **Public Link (시간 제한 없음) - Cloudflare:** 고정 시간 제한 없는 무료 링크.
-2. **Quick Link (60분) - Pinggy:** 빠른 설정, 60분 무료 링크.
-3. **커스텀 도메인 (선택):** Cloudflare 도메인을 보유하고 있다면 설정에 Tunnel Token과 URL을 입력해 고정 링크로 쓸 수 있습니다. 토큰은 내 PC(`timer_config.json`, gitignore 처리)에만 저장됩니다.
+1. **Public Link (시간 제한 없음) - Cloudflare:** 별도 제한 없이 무료로 사용합니다.
+2. **Quick Link (60분) - Pinggy:** 빠르게 열 수 있는 60분 무료 링크입니다.
+3. **내 도메인 연결 (선택):** Cloudflare 도메인이 있다면 설정의 Tunnel Token과 URL을 입력해 고정 링크로 씁니다. 토큰은 내 PC(`timer_config.json`, gitignore 처리)에만 저장됩니다.
 
-참고: 보안이 엄격한 대학/기관망에서는 외부 링크가 차단될 수 있습니다. 오프라인 모드와 같은 Wi-Fi 공유는 항상 동작하며, 발표자는 설치나 계정이 필요 없습니다.
+참고: 학교나 기관의 Wi-Fi 정책에 따라 외부 링크가 차단될 수 있습니다. 오프라인 모드와 같이 Wi-Fi를 공유하는 방식은 문제없이 동작하며, 발표자는 별도 설치나 로그인이 필요 없습니다.
 
 </details>
 
 <details>
-<summary><b>체크섬(SHA256) 확인 & 소스 직접 실행/빌드</b></summary>
+<summary><b>SHA256 체크섬 & 소스 직접 실행 / 빌드</b></summary>
 
 **SHA256 (`TwoMinLeft_v0.1.1.exe`):**  
 `FD0CF36FA8360F71E02085CA282EEE87BF00EC38A327585A6666496D63D8B12C`
 
-Python 소스에서 직접 실행하기 (Python 3.10+, 외부 패키지 없음):
+Python 3.10+ 환경에서 직접 실행할 수 있습니다 (외부 패키지 불필요):
 
 ```bash
 git clone https://github.com/Harry77j/TwoMinLeft.git
@@ -151,7 +155,7 @@ cd TwoMinLeft
 python timer_app.py   # macOS/Linux: python3 timer_app.py
 ```
 
-Windows `.exe` 직접 빌드:
+Windows `.exe` 직접 빌드 방법:
 
 ```bash
 pip install pyinstaller
