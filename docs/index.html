@@ -317,7 +317,10 @@
     </div>
     <div class="lc-row">
       <label class="lc-field" for="lcTalkMin" title="Custom talk length in minutes (supports 0.5)">Talk <input id="lcTalkMin" class="lc-num" type="number" min="0.5" max="180" step="0.5" value="5">m</label>
+      <label class="lc-field" for="lcTalkWarn" title="Talk warning time in minutes (0 to disable)">Warn <input id="lcTalkWarn" class="lc-num" type="number" min="0" max="180" step="0.5" value="1">m</label>
+      <span class="lc-sep" aria-hidden="true"></span>
       <label class="lc-field" for="lcQaMin" title="Custom Q&A length in minutes (0 to skip Q&A)">Q&amp;A <input id="lcQaMin" class="lc-num" type="number" min="0" max="180" step="0.5" value="2">m</label>
+      <label class="lc-field" for="lcQaWarn" title="Q&A warning time in minutes (0 to disable)">Warn <input id="lcQaWarn" class="lc-num" type="number" min="0" max="180" step="0.5" value="0.5">m</label>
       <span class="lc-sep" aria-hidden="true"></span>
       <span class="lc-label" title="Quick presets in Talk + Q&A minutes">Presets:</span>
       <button class="lc-btn preset" data-talk="3" data-qa="1" title="3 min talk + 1 min Q&A">3+1</button>
@@ -772,17 +775,16 @@ function startStandaloneTimer() {
   if ($('connLocalBtn')) {
     $('connLocalBtn').onclick = () => $('connectOverlay').classList.remove('show');
   }
+  const defaultWarn = d => (d >= 120 ? Math.min(120, Math.round(d * 0.25)) : Math.round(d * 0.25));
   let talkDur = 300, qaDur = 120;
+  let talkWarn = defaultWarn(talkDur), qaWarn = defaultWarn(qaDur);
   let phase = 'READY'; // READY | TALK | QA | DONE
   let paused = false;
   let phaseStart = 0, pausedAt = 0, pausedTotal = 0;
   let tickTimer = null;
 
   const curDur = () => (phase === 'QA' ? qaDur : talkDur);
-  const curWarn = () => {
-    const d = curDur();
-    return d >= 120 ? Math.min(120, Math.round(d * 0.25)) : Math.round(d * 0.25);
-  };
+  const curWarn = () => (phase === 'QA' ? qaWarn : talkWarn);
   const elapsedSec = () => {
     if (phase === 'READY' || phase === 'DONE') return 0;
     const now = paused ? pausedAt : Date.now();
@@ -883,7 +885,9 @@ function startStandaloneTimer() {
   };
   const syncDurationInputs = () => {
     if ($('lcTalkMin') && document.activeElement !== $('lcTalkMin')) $('lcTalkMin').value = fmtMinInput(talkDur);
+    if ($('lcTalkWarn') && document.activeElement !== $('lcTalkWarn')) $('lcTalkWarn').value = fmtMinInput(talkWarn);
     if ($('lcQaMin') && document.activeElement !== $('lcQaMin')) $('lcQaMin').value = fmtMinInput(qaDur);
+    if ($('lcQaWarn') && document.activeElement !== $('lcQaWarn')) $('lcQaWarn').value = fmtMinInput(qaWarn);
     document.querySelectorAll('#localControls .preset').forEach(x => {
       const match = parseInt(x.dataset.talk, 10) * 60 === talkDur && parseInt(x.dataset.qa, 10) * 60 === qaDur;
       x.classList.toggle('active', match);
@@ -896,6 +900,14 @@ function startStandaloneTimer() {
     if (!Number.isNaN(rawQa) && rawQa >= 0) qaDur = Math.max(0, Math.min(180 * 60, Math.round(rawQa * 60)));
     syncDurationInputs();
     resetLocal();
+  };
+  const applyCustomWarns = () => {
+    const rawTw = $('lcTalkWarn') ? parseFloat($('lcTalkWarn').value) : NaN;
+    const rawQw = $('lcQaWarn') ? parseFloat($('lcQaWarn').value) : NaN;
+    if (!Number.isNaN(rawTw) && rawTw >= 0) talkWarn = Math.max(0, Math.min(180 * 60, Math.round(rawTw * 60)));
+    if (!Number.isNaN(rawQw) && rawQw >= 0) qaWarn = Math.max(0, Math.min(180 * 60, Math.round(rawQw * 60)));
+    syncDurationInputs();
+    renderLocal();
   };
   const adjustLocal = delta => {
     if (phase === 'READY' || phase === 'DONE') { talkDur = Math.max(30, talkDur + delta); }
@@ -917,10 +929,20 @@ function startStandaloneTimer() {
     $('lcQaMin').addEventListener('change', applyCustomDurations);
     $('lcQaMin').addEventListener('keydown', e => { if (e.key === 'Enter') { applyCustomDurations(); $('lcQaMin').blur(); } });
   }
+  if ($('lcTalkWarn')) {
+    $('lcTalkWarn').addEventListener('change', applyCustomWarns);
+    $('lcTalkWarn').addEventListener('keydown', e => { if (e.key === 'Enter') { applyCustomWarns(); $('lcTalkWarn').blur(); } });
+  }
+  if ($('lcQaWarn')) {
+    $('lcQaWarn').addEventListener('change', applyCustomWarns);
+    $('lcQaWarn').addEventListener('keydown', e => { if (e.key === 'Enter') { applyCustomWarns(); $('lcQaWarn').blur(); } });
+  }
   document.querySelectorAll('#localControls .preset').forEach(b => {
     b.onclick = () => {
       talkDur = parseInt(b.dataset.talk, 10) * 60;
       qaDur = parseInt(b.dataset.qa, 10) * 60;
+      talkWarn = defaultWarn(talkDur);
+      qaWarn = defaultWarn(qaDur);
       syncDurationInputs();
       resetLocal();
     };

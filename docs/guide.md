@@ -116,7 +116,13 @@ When speakers open a free Pinggy link for the first time, Pinggy shows a one-tim
 ![Pinggy one-time warning page before entering TwoMinLeft](images/09b-pinggy-warning.png)
 
 ### Option B: Cloudflare Tunnel
-Free public link with no fixed time limit (requires `cloudflared`). Click **Cloudflare Tunnel**, wait about 5 to 15 seconds for the link to become reachable, then click **Copy Public URL**. For a permanent link across multiple conference days, paste your own Cloudflare **Token** and custom domain **URL** in the Named Tunnel row below (stored locally on your PC only).
+Free public link with no fixed time limit. Unlike Pinggy, Cloudflare requires installing the separate `cloudflared` helper once (it is **not** bundled inside `TwoMinLeft.exe`):
+
+- **Windows:** `winget install Cloudflare.cloudflared` (or place `cloudflared.exe` in the same folder as `TwoMinLeft_v0.1.3.exe`)
+- **macOS:** `brew install cloudflared`
+- **Direct download:** [Official Cloudflare `cloudflared` Downloads](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
+
+Then click **Cloudflare Tunnel**, wait about 5 to 15 seconds for DNS verification, and click **Copy Public URL**. For a permanent link across multiple conference days, paste your own Cloudflare **Token** and custom domain **URL** in the Named Tunnel row below (stored locally on your PC only).
 
 ![TwoMinLeft Settings with Cloudflare Tunnel public link active](images/10-share-cloudflare.png)
 

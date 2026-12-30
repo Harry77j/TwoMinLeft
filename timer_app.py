@@ -76,7 +76,7 @@ MONO_FONT = "Consolas" if sys.platform.startswith("win") else "Courier"
 # Clean wide bold non-slashed display font for huge conference clock
 DISPLAY_FONT_CANDIDATES = ("Segoe UI", "Arial", "Helvetica", "Bahnschrift")
 
-APP_VERSION = "v0.1.1"
+APP_VERSION = "v0.1.3"
 APP_TITLE = f"TwoMinLeft {APP_VERSION}"
 APP_DIR = (
     Path(sys.executable).resolve().parent
@@ -1279,6 +1279,8 @@ class ConferenceTimerApp:
         self._cf_verified_url: str | None = None
         self._cf_verifying: bool = False
         self._cf_ready: bool = False
+        self._cf_failed: bool = False
+        self._cf_failed_url: str | None = None
         self._cf_verify_gen: int = 0
         self._cf_poll_job: str | None = None
         self._cf_btn: tk.Button | None = None
@@ -2758,6 +2760,7 @@ class ConferenceTimerApp:
         cf_running = self._cf_proc is not None and self._cf_proc.poll() is None
         cf_ready = bool(self._cf_url and self._cf_ready)
         cf_verifying = bool(self._cf_url and self._cf_verifying)
+        cf_failed = bool(self._cf_url and self._cf_failed)
         pg_running = self._pg_proc is not None and self._pg_proc.poll() is None
         pg_ready = bool(self._pg_url)
         pub_url = self._active_public_url()
@@ -2765,6 +2768,9 @@ class ConferenceTimerApp:
             if cf_ready or pg_ready:
                 self.mirror_cf_btn.configure(text="● Online", bg="#064E3B", fg=COLOR_NORMAL)
                 self.mirror_cf_btn._normal_bg = "#064E3B"  # type: ignore[attr-defined]
+            elif cf_failed:
+                self.mirror_cf_btn.configure(text="Not working", bg="#450A0A", fg=COLOR_URGENT)
+                self.mirror_cf_btn._normal_bg = "#450A0A"  # type: ignore[attr-defined]
             elif cf_verifying or cf_running or pg_running:
                 self.mirror_cf_btn.configure(text="Starting...", bg=BG_INPUT, fg=COLOR_WARN)
                 self.mirror_cf_btn._normal_bg = BG_INPUT  # type: ignore[attr-defined]
@@ -2774,6 +2780,8 @@ class ConferenceTimerApp:
         if self._queue_cf_btn is not None and self._queue_cf_btn.winfo_exists():
             if cf_ready:
                 self._queue_cf_btn.configure(text="Stop CF", bg="#064E3B", fg=COLOR_NORMAL)
+            elif cf_failed:
+                self._queue_cf_btn.configure(text="Stop CF", bg="#450A0A", fg=COLOR_URGENT)
             elif pg_ready:
                 self._queue_cf_btn.configure(text="Stop PG", bg="#064E3B", fg=COLOR_NORMAL)
             elif cf_verifying or cf_running:
@@ -2785,6 +2793,8 @@ class ConferenceTimerApp:
         if self._queue_cf_status_lbl is not None and self._queue_cf_status_lbl.winfo_exists():
             if cf_ready:
                 self._queue_cf_status_lbl.configure(text="CF Ready", fg=COLOR_NORMAL)
+            elif cf_failed:
+                self._queue_cf_status_lbl.configure(text="Not working", fg=COLOR_URGENT)
             elif pg_ready:
                 self._queue_cf_status_lbl.configure(text="Pinggy Ready", fg=COLOR_NORMAL)
             elif cf_verifying:
@@ -2812,6 +2822,10 @@ class ConferenceTimerApp:
                 self._cf_status_label.configure(text="Starting Pinggy SSH tunnel...", fg=COLOR_WARN)
             elif cf_ready:
                 self._cf_status_label.configure(text=f"Public (CF): {self._cf_url}", fg=COLOR_READY)
+            elif cf_failed:
+                self._cf_status_label.configure(
+                    text="Not working please use SSH instead", fg=COLOR_URGENT
+                )
             elif cf_verifying:
                 self._cf_status_label.configure(
                     text="Verifying CF DNS (~10s)... wait before sharing", fg=COLOR_WARN
@@ -5868,10 +5882,28 @@ class ConferenceTimerApp:
             return True
         exe = self._find_cloudflared()
         if not exe:
+            install_hint = (
+                "winget install Cloudflare.cloudflared"
+                if sys.platform.startswith("win")
+                else "brew install cloudflared"
+            )
             self._show_notice(
-                "cloudflared not installed (winget install Cloudflare.cloudflared)", COLOR_WARN
+                f"cloudflared not installed ({install_hint})", COLOR_WARN
             )
             self._update_toggle_buttons()
+            open_page = messagebox.askyesno(
+                "cloudflared Not Installed",
+                "Cloudflare Tunnel requires the free cloudflared helper "
+                "(not bundled with TwoMinLeft).\n\n"
+                f"Install command:\n{install_hint}\n\n"
+                "Or use Pinggy (SSH) instead — no extra install needed.\n\n"
+                "Open the official Cloudflare download page now?",
+                parent=self.root,
+            )
+            if open_page:
+                webbrowser.open(
+                    "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/"
+                )
             return False
         if self._web_server is None and not self.start_web_mirror():
             return False
@@ -5880,8 +5912,10 @@ class ConferenceTimerApp:
         self._cf_url = ""
         self._cf_pending_url = None
         self._cf_verified_url = None
+        self._cf_failed_url = None
         self._cf_verifying = False
         self._cf_ready = False
+        self._cf_failed = False
         self._cf_verify_gen += 1
         token = self._cf_token_var.get().strip()
         named_url = self._cf_named_url_var.get().strip().rstrip("/")
@@ -5952,8 +5986,20 @@ class ConferenceTimerApp:
             if ready_url == self._cf_url:
                 self._cf_ready = True
                 self._cf_verifying = False
+                self._cf_failed = False
                 self._update_toggle_buttons()
                 self._show_notice(f"Public link ready: {ready_url}", COLOR_READY)
+        if self._cf_failed_url:
+            bad_url = self._cf_failed_url
+            self._cf_failed_url = None
+            if bad_url == self._cf_url:
+                self._cf_ready = False
+                self._cf_verifying = False
+                self._cf_failed = True
+                self._update_toggle_buttons()
+                self._show_notice(
+                    "Not working please use SSH instead", COLOR_URGENT
+                )
         if self._cf_proc is not None and self._cf_proc.poll() is None:
             self._schedule_cf_poll()
         else:
@@ -5962,6 +6008,8 @@ class ConferenceTimerApp:
     def _on_cloudflare_url(self, url: str) -> None:
         self._cf_url = url
         self._cf_ready = False
+        self._cf_failed = False
+        self._cf_failed_url = None
         self._cf_verifying = True
         self._cf_verify_gen += 1
         gen = self._cf_verify_gen
@@ -5982,9 +6030,9 @@ class ConferenceTimerApp:
                 except (urllib.error.URLError, OSError, TimeoutError):
                     pass
                 time.sleep(1.5)
-            # Fallback after ~30s so firewall-blocked probes don't lock the link forever
+            # Do NOT report a fake green "Online" link when DNS never resolved
             if gen == self._cf_verify_gen:
-                self._cf_verified_url = url
+                self._cf_failed_url = url
 
         threading.Thread(target=_probe_dns, daemon=True).start()
 
@@ -5994,8 +6042,10 @@ class ConferenceTimerApp:
             self._cf_poll_job = None
         self._cf_pending_url = None
         self._cf_verified_url = None
+        self._cf_failed_url = None
         self._cf_verifying = False
         self._cf_ready = False
+        self._cf_failed = False
         self._cf_verify_gen += 1
         proc = self._cf_proc
         self._cf_proc = None

@@ -42,7 +42,7 @@ Windows, macOS, 태블릿, 스마트폰 어디서나 열기만 하면 됩니다.
 듀얼 모니터용 **Stage Display(`D`)**, **발표자 큐 CSV(`Q`)**, **라이브 메시지(`S`)**, **QR 폰 미러** 기능이 필요하다면 데스크톱 버전을 추천합니다.
 
 ### Windows
-1. [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest)에서 **`TwoMinLeft_v0.1.1.exe`** 다운로드
+1. [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest)에서 **`TwoMinLeft_v0.1.3.exe`** 다운로드
 2. 파일 더블 클릭하여 실행 (설치 과정 없는 완전 오프라인 방식)
 3. **`Enter`** 또는 **`Space`**로 시작
 
@@ -137,8 +137,8 @@ macOS에서는 `⌘ + ,`로 설정창이 열립니다.
 <details>
 <summary><b>SHA256 체크섬 & 소스 직접 실행 / 빌드</b></summary>
 
-**SHA256 (`TwoMinLeft_v0.1.1.exe`):**  
-`FD0CF36FA8360F71E02085CA282EEE87BF00EC38A327585A6666496D63D8B12C`
+**SHA256 (`TwoMinLeft_v0.1.3.exe`):**  
+`E08CC59BBEDD8E47E68F36EB1A274D720156B18ED89B61998119400F40AFE271`
 
 Python 3.10+ 환경에서 직접 실행할 수 있습니다 (외부 패키지 불필요):
 
@@ -154,7 +154,7 @@ Windows `.exe` 직접 빌드 방법:
 
 ```bash
 pip install pyinstaller
-python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.1.1" "timer_app.py"
+python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.1.3" "timer_app.py"
 ```
 
 </details>

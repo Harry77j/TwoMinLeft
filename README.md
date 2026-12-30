@@ -39,7 +39,7 @@ Works offline after the first load, and you can install it from your browser ("A
 Need dual-screen **Stage Display (`D`)**, a **Speaker Queue CSV (`Q`)**, **Live Messages (`S`)**, or **offline phone QR mirroring**?
 
 ### Windows
-1. Download **`TwoMinLeft_v0.1.1.exe`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest).
+1. Download **`TwoMinLeft_v0.1.3.exe`** from [Releases](https://github.com/Harry77j/TwoMinLeft/releases/latest).
 2. Double-click to open (no install, no account, works completely offline).
 3. Press **`Enter`** or **`Space`** to start timing.
 
@@ -131,8 +131,8 @@ Note: Strict university or corporate networks may block external links. Offline 
 <details>
 <summary><b>Verify Checksum (SHA256) or Run From Python Source</b></summary>
 
-**SHA256 (`TwoMinLeft_v0.1.1.exe`):**  
-`FD0CF36FA8360F71E02085CA282EEE87BF00EC38A327585A6666496D63D8B12C`
+**SHA256 (`TwoMinLeft_v0.1.3.exe`):**  
+`E08CC59BBEDD8E47E68F36EB1A274D720156B18ED89B61998119400F40AFE271`
 
 Prefer not to run a prebuilt binary? Run directly from Python source (Python 3.10+, zero extra packages):
 
@@ -148,7 +148,7 @@ Build the Windows `.exe` yourself:
 
 ```bash
 pip install pyinstaller
-python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.1.1" "timer_app.py"
+python -m PyInstaller --onefile --windowed --clean --noconfirm --icon "docs\twominleft.ico" --add-data "docs\twominleft.ico;." --name "TwoMinLeft_v0.1.3" "timer_app.py"
 ```
 
 </details>

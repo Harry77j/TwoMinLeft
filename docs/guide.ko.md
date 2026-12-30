@@ -116,7 +116,13 @@
 ![Pinggy 첫 접속 안내 화면](images/09b-pinggy-warning.png)
 
 ### 옵션 B: Cloudflare Tunnel
-시간 제한 없는 무료 링크입니다(`cloudflared` 필요). **Cloudflare Tunnel**을 누르고 5~15초 뒤 **Copy Public URL**을 클릭합니다. 학회용 고정 링크가 필요하면 아래 Named Tunnel 칸에 본인의 **Token**과 **URL**을 입력합니다.
+시간 제한 없는 무료 링크입니다. Pinggy와 달리 `cloudflared` 보조 프로그램이 `TwoMinLeft.exe`에 **포함되어 있지 않으므로** 한 번만 별도 설치해야 합니다.
+
+- **Windows:** `winget install Cloudflare.cloudflared` (또는 `cloudflared.exe`를 `TwoMinLeft_v0.1.3.exe`와 같은 폴더에 저장)
+- **macOS:** `brew install cloudflared`
+- **직접 다운로드:** [Cloudflare 공식 `cloudflared` 다운로드 페이지](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/)
+
+설치 후 **Cloudflare Tunnel**을 누르고 5~15초 뒤 DNS 확인이 끝나면 **Copy Public URL**을 클릭합니다. 학회용 고정 링크가 필요하면 아래 Named Tunnel 칸에 본인의 **Token**과 **URL**을 입력합니다.
 
 ![TwoMinLeft 설정에서 Cloudflare Tunnel 링크 활성 화면](images/10-share-cloudflare.png)
 
@@ -145,7 +151,7 @@
   - **Named Tunnel (선택):** 본인 Cloudflare 도메인용 Token과 URL 입력 (내 PC에만 저장).
   - **Queue & Speaker Messages:** Buffer 후 자동 시작, 메시지 깜빡임, 15초 자동 숨김 설정.
 - **Guide:** 앱 내 단축키와 사용법 확인.
-- **About:** 현재 버전(`v0.1.1`) 및 라이선스 정보.
+- **About:** 현재 버전(`v0.1.3`) 및 라이선스 정보.
 
 ![TwoMinLeft 설정 창](images/07-settings.png)
 
